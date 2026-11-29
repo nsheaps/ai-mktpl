@@ -1,0 +1,21 @@
+{
+  "name": "spec-driven-dev",
+  "version": "0.1.0",
+  "description": "Repo-agnostic spec-driven workflow: decision records, an open-questions ledger, atomic PR flow, and a per-role model matrix.",
+  "author": {
+    "name": "Nathan Heaps",
+    "email": "nsheaps@gmail.com",
+    "url": "https://github.com/nsheaps"
+  },
+  "homepage": "https://github.com/nsheaps/ai-mktpl/tree/main/plugins/spec-driven-dev",
+  "repository": "https://github.com/nsheaps/ai-mktpl",
+  "keywords": [
+    "spec-driven",
+    "decision-records",
+    "adr",
+    "open-questions",
+    "pull-requests",
+    "model-selection",
+    "workflow"
+  ]
+}
