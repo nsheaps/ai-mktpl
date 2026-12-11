@@ -49,5 +49,5 @@ if [ -z "$log_path" ]; then
 fi
 log_path="${log_path:-docs/orchestration/correction-log.md}"
 
-msg="The owner's message is owner feedback: ${branch}. Run the correct-behavior skill now (Skill tool, skill \"agentic-behavior:correct-behavior\") before any other work, and pass the owner's message as the argument. Correction log path (already resolved): ${log_path}"
+msg="The owner's message is feedback: ${branch}. Run the correct-behavior skill now (Skill tool, skill \"agentic-behavior:correct-behavior\") before any other work, and pass the owner's message as the argument. Correction log path (already resolved): ${log_path}"
 jq -n --arg ctx "$msg" '{hookSpecificOutput:{hookEventName:"UserPromptSubmit",additionalContext:$ctx}}'
