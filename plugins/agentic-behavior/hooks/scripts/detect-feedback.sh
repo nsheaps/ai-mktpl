@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# detect-feedback.sh — UserPromptSubmit hook for steer-behavior.
+# detect-feedback.sh — UserPromptSubmit hook for the steer-behavior skill (agentic-behavior plugin).
 #
 # Programmatic trigger: when the prompt STARTS with "bad job" or "good job"
 # (optionally "that was a ..."), inject additionalContext telling Claude to
@@ -28,5 +28,26 @@ else
   branch="good job (positive feedback)"
 fi
 
-msg="The owner's message is steering feedback: ${branch}. Run the steer-behavior skill now (Skill tool, skill \"steer-behavior:steer-behavior\") before any other work, and pass the owner's message as the argument."
+# Resolve the steering log path programmatically so the skill does not have to:
+# $STEER_BEHAVIOR_LOG > steerLogPath setting (3-tier config, if shared-lib is
+# available) > docs/orchestration/steering-log.md. Never fails the hook.
+log_path="${STEER_BEHAVIOR_LOG:-}"
+if [ -z "$log_path" ]; then
+  if [ -n "${CLAUDE_PLUGIN_DATA:-}" ]; then
+    lib_dir="${CLAUDE_PLUGIN_DATA%/*}/shared-lib-ai-mktpl/lib"
+  else
+    lib_dir="${HOME}/.claude/plugins/data/shared-lib-ai-mktpl/lib"
+  fi
+  if [ -f "$lib_dir/plugin-config-read.sh" ]; then
+    PLUGIN_NAME="agentic-behavior"
+    # shellcheck source=/dev/null
+    source "$lib_dir/plugin-config-read.sh" 2>/dev/null || true
+    if declare -F plugin_get_config >/dev/null 2>&1; then
+      log_path="$(plugin_get_config "steerLogPath" "" 2>/dev/null || true)"
+    fi
+  fi
+fi
+log_path="${log_path:-docs/orchestration/steering-log.md}"
+
+msg="The owner's message is steering feedback: ${branch}. Run the steer-behavior skill now (Skill tool, skill \"agentic-behavior:steer-behavior\") before any other work, and pass the owner's message as the argument. Steering log path (already resolved): ${log_path}"
 jq -n --arg ctx "$msg" '{hookSpecificOutput:{hookEventName:"UserPromptSubmit",additionalContext:$ctx}}'

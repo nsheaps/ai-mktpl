@@ -8,6 +8,10 @@ Skills for configuring Claude Code, behavior correction, memory tracking, autono
 
 Corrects AI behavior mistakes and updates rules to prevent recurrence. Auto-triggered by Claude when it detects corrective feedback, or invoke explicitly as `/agentic-behavior:correct-behavior [SCOPE] <description>` (see `skills/correct-behavior/SKILL.md`).
 
+### /steer-behavior
+
+Owner steering loop. "bad job" captures what went wrong, delegates the fix to `correct-behavior` (hooks first), runs a brief eval and appends a row to a steering log; "good job" notes and reinforces what was praised (asks if unclear). "good job market ..." is not feedback and does nothing. A `UserPromptSubmit` hook (`hooks/scripts/detect-feedback.sh`) triggers it programmatically, resolves the log path (`$STEER_BEHAVIOR_LOG` > `steerLogPath` setting > `docs/orchestration/steering-log.md`) and is tested by `tests/detect-feedback.test.sh`. Skill references: `skills/steer-behavior/references/` (log formats, one example per file); evals: `skills/steer-behavior/evals/` (run `claude plugin eval plugins/agentic-behavior/skills/steer-behavior --max-cost-usd 3`).
+
 ### /time-context
 
 Detects time-referencing language in prompts and investigates history before answering (see `skills/time-context/SKILL.md`).
@@ -101,6 +105,7 @@ agentic-behavior:
 | `gitBranch`         | `"main"`    | Branch to use for memory commits                                                            |
 | `selfCheckReminder` | `"always"`  | When to show the self-check reminder: `"always"`, `"first"` (once per session), or `"none"` |
 | `memorySources`     | (see below) | Files to sync to the memory repo                                                            |
+| `steerLogPath`      | `""`        | Steering log for `/steer-behavior` (empty = `docs/orchestration/steering-log.md`)           |
 
 **Default memory sources** (when `memorySources` is not set):
 
@@ -115,6 +120,10 @@ agentic-behavior:
 1. Reads the prompt from hook input
 2. Appends a JSON entry to `~/.claude/history.jsonl`
 3. Prints a system-reminder to stderr for the agent
+
+### UserPromptSubmit: detect-feedback
+
+If the prompt starts with "bad job" / "good job" (optionally "that was a"; followed by end, punctuation, on/with/at/there/here/for or an "-ing" word) it injects `additionalContext` telling Claude to run `agentic-behavior:steer-behavior` with the resolved log path. Any other prompt: no output.
 
 ### SessionStart Hook
 

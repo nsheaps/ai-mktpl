@@ -1,7 +1,7 @@
 {
   "name": "agentic-behavior",
-  "version": "0.4.8",
-  "description": "Skills for configuring Claude Code, behavior correction, memory tracking, autonomy rules, time-context awareness, and session exit/restart. Combines prompt history tracking, git-backed memory sync, the self-checking Ralph loop pattern, and graceful session exit via SIGINT.",
+  "version": "0.5.0",
+  "description": "Skills for configuring Claude Code, behavior correction and owner steering (bad job / good job), memory tracking, autonomy rules, time-context awareness, and session exit/restart. Combines prompt history tracking, git-backed memory sync, the self-checking Ralph loop pattern, and graceful session exit via SIGINT.",
   "author": {
     "name": "Nathan Heaps",
     "email": "nsheaps@gmail.com",
@@ -32,7 +32,12 @@
     "incidents",
     "spec-management",
     "spec-template",
-    "footnotes"
+    "footnotes",
+    "steering",
+    "bad-job",
+    "good-job",
+    "feedback",
+    "evals"
   ],
   "homepage": "https://github.com/nsheaps/ai-mktpl/tree/main/plugins/agentic-behavior",
   "repository": "https://github.com/nsheaps/ai-mktpl",

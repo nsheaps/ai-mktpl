@@ -12,3 +12,6 @@ agentic-behavior:
   # memorySources:
   #   - "~/.claude/CLAUDE.md"
   #   - "~/.claude/history.jsonl"
+  # Steering log used by the steer-behavior skill (resolved by the detect-feedback hook).
+  # Override order: $STEER_BEHAVIOR_LOG > steerLogPath > docs/orchestration/steering-log.md
+  # steerLogPath: 'docs/orchestration/steering-log.md'

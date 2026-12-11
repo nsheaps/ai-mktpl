@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for hooks/scripts/detect-feedback.sh. Run: bash plugins/steer-behavior/tests/detect-feedback.test.sh
+# Tests for hooks/scripts/detect-feedback.sh. Run: bash plugins/agentic-behavior/tests/detect-feedback.test.sh
 set -u
 HOOK="$(cd "$(dirname "$0")/.." && pwd)/hooks/scripts/detect-feedback.sh"
 fail=0
@@ -46,5 +46,11 @@ out="$(printf '%s' '{"user_prompt":"bad job"}' | bash "$HOOK")"
 [[ "$out" == *"bad job"* ]] && echo "PASS user_prompt fallback" || { echo "FAIL user_prompt fallback"; fail=1; }
 out="$(printf '%s' 'not json' | bash "$HOOK")"; rc=$?
 { [ -z "$out" ] && [ "$rc" = 0 ]; } && echo "PASS non-JSON input quiet" || { echo "FAIL non-JSON input"; fail=1; }
+
+# resolved log path: default, env override, skill name
+out="$(run "bad job")"
+[[ "$out" == *"agentic-behavior:steer-behavior"* && "$out" == *"docs/orchestration/steering-log.md"* ]] && echo "PASS default log path + skill name" || { echo "FAIL default log path: $out"; fail=1; }
+out="$(jq -n '{prompt:"good job"}' | STEER_BEHAVIOR_LOG=custom/log.md bash "$HOOK")"
+[[ "$out" == *"custom/log.md"* ]] && echo "PASS env log path override" || { echo "FAIL env override: $out"; fail=1; }
 
 exit $fail

@@ -1,7 +1,7 @@
 # Steering log formats
 
 Default path: `docs/orchestration/steering-log.md` in the consuming repo (override with
-`$STEER_BEHAVIOR_LOG` or `steer-behavior.logPath` in `.claude/plugins.settings.yaml`).
+`$STEER_BEHAVIOR_LOG` or `agentic-behavior.steerLogPath` in `.claude/plugins.settings.yaml`).
 Append rows; never rewrite old ones. Create the file with these headers if missing.
 
 ## Steering log (bad job)

@@ -20,6 +20,10 @@ It can be triggered two ways:
 - **Auto-recalled** when the user uses corrective phrases like "stop doing X", "remember to never Y", "you should have done Z" — Claude passes the user's corrective message as `$ARGUMENTS`.
 - **User-invoked** as `/agentic-behavior:correct-behavior [SCOPE] <description>` — `$ARGUMENTS` is the typed argument string.
 
+## Related
+
+When the owner's message is literally "bad job" / "good job", the `steer-behavior` skill (same plugin) owns the trigger, the steering log and the eval; it delegates the fix procedure below back to this skill. A UserPromptSubmit hook (`hooks/scripts/detect-feedback.sh`) routes those phrases automatically.
+
 ## Context
 
 **User's correction:** $ARGUMENTS
