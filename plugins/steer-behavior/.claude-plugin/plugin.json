@@ -1,0 +1,13 @@
+{
+  "name": "steer-behavior",
+  "version": "0.1.0",
+  "description": "Owner steering loop: \"bad job\" captures the failure, finds the root cause, fixes AI config (hooks first) and runs a brief eval; \"good job\" notes and reinforces what was praised. Writes rows to a steering log in the consuming repo.",
+  "author": {
+    "name": "Nathan Heaps",
+    "email": "nsheaps@gmail.com",
+    "url": "https://github.com/nsheaps"
+  },
+  "homepage": "https://github.com/nsheaps/ai-mktpl/tree/main/plugins/steer-behavior",
+  "repository": "https://github.com/nsheaps/ai-mktpl",
+  "keywords": ["behavior", "steering", "feedback", "hooks", "evals", "rules", "bad-job", "good-job"]
+}
