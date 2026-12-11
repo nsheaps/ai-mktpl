@@ -11,7 +11,7 @@ Owner steering loop for Claude Code. One skill, one hook.
 ## Components
 
 - `skills/steer-behavior/` — the `/steer-behavior` skill (`SKILL.md`, `references/` with one example per file and the log formats, `evals/`).
-- `hooks/scripts/detect-feedback.sh` — `UserPromptSubmit` hook. When the prompt starts with "bad job" or "good job" it injects context telling Claude to run the skill. Silent for every other prompt. Tested by `tests/detect-feedback.test.sh`.
+- `hooks/scripts/detect-feedback.sh` — `UserPromptSubmit` hook. When the prompt starts with "bad job" or "good job" it injects context telling Claude to run the skill. Matches a leading "bad job"/"good job" followed by end, punctuation, "on/with/at/there/here/for" or an "-ing" word ("good job fixing the PR"); "good job market ..." and "good jobs" stay silent. The hint is advisory: the skill itself stops if the phrase is not feedback. Silent for every other prompt. Tested by `tests/detect-feedback.test.sh`.
 
 ## Steering log location
 

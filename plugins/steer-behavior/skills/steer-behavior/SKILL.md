@@ -10,7 +10,7 @@ description: >-
   phrases that are not feedback on Claude's work.
 argument-hint: "[bad|good] <what the owner said>"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Edit, Write, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(date:*), Bash(ls:*), Bash(bash:*), Agent, AskUserQuestion
+allowed-tools: Read, Glob, Grep, Edit, Write, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(date:*), Bash(ls:*), Agent, AskUserQuestion
 ---
 
 # steer-behavior
@@ -51,7 +51,7 @@ only gets read. Fix the system, not the symptom.
    (versioning, hook output patterns). Resolve conflicts with existing rules by
    asking the owner.
 
-4. **Brief eval.** Prove the fix with the cheapest real check: run the hook with
+4. **Brief eval.** (Running a hook script for the check goes through the normal Bash permission prompt; the skill pre-approves no shell.) Prove the fix with the cheapest real check: run the hook with
    a failing input and a passing input, or spawn an Agent with `model: haiku` to
    replay the scenario and compare against the matching file in
    `references/examples/`. If the check cannot run yet, log `pending: <what it waits for>`; never

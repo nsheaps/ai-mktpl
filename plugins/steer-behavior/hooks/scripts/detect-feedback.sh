@@ -13,14 +13,16 @@ prompt="$(printf '%s' "$input" | jq -r '.prompt // .user_prompt // ""' 2>/dev/nu
 # Lower-case without relying on bash 4 ${var,,} (macOS ships bash 3.2).
 lower="$(printf '%s' "$prompt" | tr '[:upper:]' '[:lower:]')"
 
-# "bad job" / "good job" at the start, then end, punctuation, or an on/with/at/... tail.
-# "good job market" and "good jobs" must not match.
-re='^[[:space:]]*((that|this|it) (was|is) (a )?)?(bad|good) job([[:space:]]*([.!,:;-]|$)|[[:space:]]+(on|with|at|there|here|for)([[:space:]]|$))'
+# "bad job" / "good job" at the start, then end, punctuation, an on/with/at/... tail,
+# or an "-ing" word ("good job fixing the PR body"). "good job market" and
+# "good jobs" must not match. The kind is BASH_REMATCH[5] (the (bad|good) group);
+# the tests fail if the group numbering shifts.
+re='^[[:space:]]*((that|this|it) (was|is) (a )?)?(bad|good) job([[:space:]]*([.!,:;-]|$)|[[:space:]]+((on|with|at|there|here|for)|[a-z]+ing)([[:space:]]|$))'
 if ! [[ "$lower" =~ $re ]]; then
   exit 0
 fi
 
-if [[ "$lower" == *"bad job"* ]]; then
+if [ "${BASH_REMATCH[5]}" = "bad" ]; then
   branch="bad job (negative feedback)"
 else
   branch="good job (positive feedback)"
