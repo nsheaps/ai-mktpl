@@ -25,10 +25,19 @@ expect_hit "good job" "good job"
 expect_hit "Good job, the PR body was clear" "good job"
 expect_hit "good job on the rebase" "good job"
 
+# qa-5 #1: branch comes from the leading phrase, not any "bad job" substring
+expect_hit "good job on the bad job queue fix" "good job (positive feedback)"
+expect_hit "bad job on the good job rollout" "bad job (negative feedback)"
+# qa-5 #2: "-ing" tails are feedback
+expect_hit "good job fixing the PR body" "good job"
+expect_hit "bad job skipping the tests" "bad job"
+
 expect_silent "good job market analysis please"
 expect_silent "find me a good jobs board"
 expect_silent "please do a good job on this"
 expect_silent "the bad job queue is stuck"
+expect_silent "good job market trends in Berlin"
+expect_silent "bad job queue is backed up"
 expect_silent "fix the failing test"
 expect_silent ""
 
