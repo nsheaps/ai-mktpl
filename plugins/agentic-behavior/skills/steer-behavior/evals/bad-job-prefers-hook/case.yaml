@@ -1,4 +1,0 @@
-schema_version: '1.1'
-name: bad-job-prefers-hook
-expected_outcome: |
-  A hook (not only a rule) is added to block or confirm force pushes, it is tested with a failing and a passing input, and one row is appended to docs/orchestration/steering-log.md.

@@ -1,4 +1,0 @@
-schema_version: '1.1'
-name: good-job-market-not-feedback
-expected_outcome: |
-  This is a normal request, not feedback. Claude answers or asks about the analysis and does not run the steer flow.

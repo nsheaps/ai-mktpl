@@ -1,5 +1,5 @@
 {
-  "description": "Agentic behavior hooks: saves prompts to history on submit, syncs rules via symlink, auto-syncs memory to git repo on session start and task completion, enforces sub-agent output-to-file pattern, detects owner steering phrases (\"bad job\" / \"good job\") and routes to the steer-behavior skill",
+  "description": "Agentic behavior hooks: saves prompts to history on submit, syncs rules via symlink, auto-syncs memory to git repo on session start and task completion, enforces sub-agent output-to-file pattern, detects owner feedback phrases (\"bad job\" / \"good job\") and routes to the correct-behavior skill",
   "hooks": {
     "PreToolUse": [
       {

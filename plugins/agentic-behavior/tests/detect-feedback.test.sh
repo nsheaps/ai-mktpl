@@ -49,8 +49,8 @@ out="$(printf '%s' 'not json' | bash "$HOOK")"; rc=$?
 
 # resolved log path: default, env override, skill name
 out="$(run "bad job")"
-[[ "$out" == *"agentic-behavior:steer-behavior"* && "$out" == *"docs/orchestration/steering-log.md"* ]] && echo "PASS default log path + skill name" || { echo "FAIL default log path: $out"; fail=1; }
-out="$(jq -n '{prompt:"good job"}' | STEER_BEHAVIOR_LOG=custom/log.md bash "$HOOK")"
+[[ "$out" == *"agentic-behavior:correct-behavior"* && "$out" == *"docs/orchestration/correction-log.md"* ]] && echo "PASS default log path + skill name" || { echo "FAIL default log path: $out"; fail=1; }
+out="$(jq -n '{prompt:"good job"}' | CORRECT_BEHAVIOR_LOG=custom/log.md bash "$HOOK")"
 [[ "$out" == *"custom/log.md"* ]] && echo "PASS env log path override" || { echo "FAIL env override: $out"; fail=1; }
 
 exit $fail

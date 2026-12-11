@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# detect-feedback.sh — UserPromptSubmit hook for the steer-behavior skill (agentic-behavior plugin).
+# detect-feedback.sh — UserPromptSubmit hook for the correct-behavior skill (agentic-behavior plugin).
 #
 # Programmatic trigger: when the prompt STARTS with "bad job" or "good job"
 # (optionally "that was a ..."), inject additionalContext telling Claude to
-# run the steer-behavior skill. Any other prompt: no output, exit 0, so the
+# run the correct-behavior skill. Any other prompt: no output, exit 0, so the
 # normal flow is untouched (see .claude/rules/hook-output-patterns.md).
 set -euo pipefail
 
@@ -28,10 +28,10 @@ else
   branch="good job (positive feedback)"
 fi
 
-# Resolve the steering log path programmatically so the skill does not have to:
-# $STEER_BEHAVIOR_LOG > steerLogPath setting (3-tier config, if shared-lib is
-# available) > docs/orchestration/steering-log.md. Never fails the hook.
-log_path="${STEER_BEHAVIOR_LOG:-}"
+# Resolve the correction log path programmatically so the skill does not have to:
+# $CORRECT_BEHAVIOR_LOG > correctionLogPath setting (3-tier config, if shared-lib is
+# available) > docs/orchestration/correction-log.md. Never fails the hook.
+log_path="${CORRECT_BEHAVIOR_LOG:-}"
 if [ -z "$log_path" ]; then
   if [ -n "${CLAUDE_PLUGIN_DATA:-}" ]; then
     lib_dir="${CLAUDE_PLUGIN_DATA%/*}/shared-lib-ai-mktpl/lib"
@@ -43,11 +43,11 @@ if [ -z "$log_path" ]; then
     # shellcheck source=/dev/null
     source "$lib_dir/plugin-config-read.sh" 2>/dev/null || true
     if declare -F plugin_get_config >/dev/null 2>&1; then
-      log_path="$(plugin_get_config "steerLogPath" "" 2>/dev/null || true)"
+      log_path="$(plugin_get_config "correctionLogPath" "" 2>/dev/null || true)"
     fi
   fi
 fi
-log_path="${log_path:-docs/orchestration/steering-log.md}"
+log_path="${log_path:-docs/orchestration/correction-log.md}"
 
-msg="The owner's message is steering feedback: ${branch}. Run the steer-behavior skill now (Skill tool, skill \"agentic-behavior:steer-behavior\") before any other work, and pass the owner's message as the argument. Steering log path (already resolved): ${log_path}"
+msg="The owner's message is owner feedback: ${branch}. Run the correct-behavior skill now (Skill tool, skill \"agentic-behavior:correct-behavior\") before any other work, and pass the owner's message as the argument. Correction log path (already resolved): ${log_path}"
 jq -n --arg ctx "$msg" '{hookSpecificOutput:{hookEventName:"UserPromptSubmit",additionalContext:$ctx}}'

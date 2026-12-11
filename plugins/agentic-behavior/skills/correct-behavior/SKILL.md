@@ -5,10 +5,13 @@ description: >-
   wants to correct your behavior. Trigger phrases include "don't do that",
   "that's wrong", "stop doing X", "you should have done Y", "correct yourself",
   "fix your behavior", "remember to always/never", or any feedback about
-  incorrect AI actions that should be prevented in the future.
+  incorrect AI actions that should be prevented in the future. Also handles the
+  owner's short feedback "bad job" (fix + eval + log) and "good job" (note and
+  reinforce what was praised, ask if unclear); not for "good job market" style
+  phrases. The UserPromptSubmit hook detect-feedback.sh routes those phrases here.
 argument-hint: "[SCOPE] <description of what I did wrong>"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Edit, Write, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git add:*), Bash(git commit:*), Bash(git push:*), Bash(git checkout:*), Bash(gh pr:*), Bash(ls:*), Bash(pwd:*), Bash(mkdir:*), AskUserQuestion
+allowed-tools: Read, Glob, Grep, Edit, Write, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git add:*), Bash(git commit:*), Bash(git push:*), Bash(git checkout:*), Bash(gh pr:*), Bash(ls:*), Bash(pwd:*), Bash(mkdir:*), Bash(date:*), Agent, AskUserQuestion
 ---
 
 # correct-behavior
@@ -20,13 +23,24 @@ It can be triggered two ways:
 - **Auto-recalled** when the user uses corrective phrases like "stop doing X", "remember to never Y", "you should have done Z" — Claude passes the user's corrective message as `$ARGUMENTS`.
 - **User-invoked** as `/agentic-behavior:correct-behavior [SCOPE] <description>` — `$ARGUMENTS` is the typed argument string.
 
-## Related
-
-When the owner's message is literally "bad job" / "good job", the `steer-behavior` skill (same plugin) owns the trigger, the steering log and the eval; it delegates the fix procedure below back to this skill. A UserPromptSubmit hook (`hooks/scripts/detect-feedback.sh`) routes those phrases automatically.
-
 ## Context
 
 **User's correction:** $ARGUMENTS
+
+## Owner feedback: "bad job" / "good job"
+
+A `UserPromptSubmit` hook (`hooks/scripts/detect-feedback.sh`) fires when a prompt
+starts with "bad job" or "good job" and injects the resolved correction log path
+and an instruction to run this skill. If the phrase is not feedback on your own
+work ("good job market analysis"), do nothing and answer the request. Log path:
+`$CORRECT_BEHAVIOR_LOG`, then `agentic-behavior.correctionLogPath`, then
+`docs/orchestration/correction-log.md`; formats in `references/log-formats.md`.
+
+- **bad job** → run the Process below (Steps 1-4; hook first). If the owner did not say what was wrong, ask (AskUserQuestion). Then run a **brief eval**: the cheapest real check (hook with a failing and a passing input, or a haiku Agent replaying the scenario); if it cannot run, log `pending: <what it waits for>`, never a check you did not run as passed. Append one row to the Bad job table and report row, files changed and eval result. Do not commit or push unless asked; skip Steps 5-6 for this entry point.
+- **good job** → identify what was praised (ask with AskUserQuestion, offering the last 2-3 actions, if unclear; never guess). Reinforce with a hook or rule over a note; if already enforced, change nothing and say so. Check it the same way and append one row to the Good job log.
+- One change per feedback; several unrelated failures are several rows.
+
+Examples, one per file: `references/examples/` (`bad-job-hook-fix.md`, `bad-job-rule-fallback.md`, `bad-job-ambiguous-ask.md`, `good-job-clear.md`, `good-job-unclear-ask.md`, `not-feedback.md`). Evals: `evals/`.
 
 ## Supported Scopes
 
