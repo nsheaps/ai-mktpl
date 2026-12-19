@@ -253,7 +253,7 @@ jobs:
           token: ${{ secrets.ORG_PAT }}
 
       - name: Debug Claude Session
-        uses: nsheaps/ai-mktpl/.github/actions/claude-debug@0c8b7002e8b20820dbd6b167ca86bee1ea8eae88 # main
+        uses: nsheaps/ai-mktpl/.github/actions/claude-debug@29d5c21d073c3d2147ad64a0a81b9bd4a619b73f # main
         id: debug
 
       - name: Aggregate Results
