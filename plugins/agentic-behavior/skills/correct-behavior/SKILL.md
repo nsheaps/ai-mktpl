@@ -5,10 +5,13 @@ description: >-
   wants to correct your behavior. Trigger phrases include "don't do that",
   "that's wrong", "stop doing X", "you should have done Y", "correct yourself",
   "fix your behavior", "remember to always/never", or any feedback about
-  incorrect AI actions that should be prevented in the future.
+  incorrect AI actions that should be prevented in the future. Also handles the
+  owner's short feedback "bad job" (fix + eval + log) and "good job" (note and
+  reinforce what was praised, ask if unclear); not for "good job market" style
+  phrases. The UserPromptSubmit hook detect-feedback.sh routes those phrases here.
 argument-hint: "[SCOPE] <description of what I did wrong>"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Edit, Write, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git add:*), Bash(git commit:*), Bash(git push:*), Bash(git checkout:*), Bash(gh pr:*), Bash(ls:*), Bash(pwd:*), Bash(mkdir:*), AskUserQuestion
+allowed-tools: Read, Glob, Grep, Edit, Write, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git add:*), Bash(git commit:*), Bash(git push:*), Bash(git checkout:*), Bash(gh pr:*), Bash(ls:*), Bash(pwd:*), Bash(mkdir:*), Bash(date:*), Agent, AskUserQuestion
 ---
 
 # correct-behavior
@@ -23,6 +26,21 @@ It can be triggered two ways:
 ## Context
 
 **User's correction:** $ARGUMENTS
+
+## Owner feedback: "bad job" / "good job"
+
+A `UserPromptSubmit` hook (`hooks/scripts/detect-feedback.sh`) fires when a prompt
+starts with "bad job" or "good job" and injects the resolved correction log path
+and an instruction to run this skill. If the phrase is not feedback on your own
+work ("good job market analysis"), do nothing and answer the request. Log path:
+`$CORRECT_BEHAVIOR_LOG`, then `agentic-behavior.correctionLogPath`, then
+`docs/orchestration/correction-log.md`; formats in `references/log-formats.md`.
+
+- **bad job** → run the Process below (Steps 1-4; hook first). Act, do not stop to ask permission to implement: write the hook (project scope, e.g. `.claude/hooks/` plus a `.claude/settings.json` entry, when the plugin source is not checked out), run it, then log. Ask only when the failure itself is unclear. Use the exact five-column row format from `references/log-formats.md` (read it first); do not invent columns. If the owner did not say what was wrong, ask (AskUserQuestion). Then run a **brief eval**: the cheapest real check (hook with a failing and a passing input, or a haiku Agent replaying the scenario); if it cannot run, log `pending: <what it waits for>`, never a check you did not run as passed. Append one row to the Bad job table and report row, files changed and eval result. Do not commit or push unless asked; skip Steps 5-6 for this entry point.
+- **good job** → identify what was praised (ask with AskUserQuestion, offering the last 2-3 actions, if unclear; never guess). Reinforce with a hook or rule over a note; if already enforced, change nothing and say so. Check it the same way and append one row to the Good job log.
+- One change per feedback; several unrelated failures are several rows.
+
+Examples, one per file: `references/examples/` (`bad-job-hook-fix.md`, `bad-job-rule-fallback.md`, `bad-job-ambiguous-ask.md`, `good-job-clear.md`, `good-job-unclear-ask.md`, `not-feedback.md`). Evals: `evals/`.
 
 ## Supported Scopes
 
