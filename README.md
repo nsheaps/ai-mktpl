@@ -60,6 +60,7 @@ The `.ai/rules/` directory is synced to `~/.claude/rules/` via automation (symli
 | **[create-command](./plugins/create-command)**         | `/create-command` — guided slash command creation                                                                                       |
 | ~~**[correct-behavior](./plugins/correct-behavior)**~~ | ~~`/correct-behavior` — fix AI behavior mistakes and update rules~~ **DEPRECATED** → use [agentic-behavior](./plugins/agentic-behavior) |
 | **[sdlc-utils](./plugins/sdlc-utils)**                 | Iterative PRD writing with structured SDLC workflows                                                                                    |
+| **[spec-driven-dev](./plugins/spec-driven-dev)**       | Decision records, open-questions ledger, atomic PR flow and model matrix                                                                |
 
 ### Task & Session Management
 
