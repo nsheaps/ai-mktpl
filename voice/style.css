@@ -125,7 +125,9 @@ body:is(:not([data-state="off"]), :has(#transcript:not([hidden]))) main { height
 #lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 #lines li { max-width: 88%; justify-self: start; }
 #lines .mine { justify-self: end; text-align: right; }
-#lines .who { display: block; font-size: 14px; font-weight: 600; color: var(--quiet); }
+#lines .head { display: block; font-size: 14px; color: var(--quiet); }
+#lines .who { font-weight: 600; }
+#lines time { font-size: 12px; font-variant-numeric: tabular-nums; }
 #lines .same .who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #lines .same { margin-top: -6px; }
 #lines .said { overflow-wrap: anywhere; unicode-bidi: plaintext; }
@@ -229,6 +231,17 @@ body:is(:not([data-state="off"]), :has(#transcript:not([hidden]))) main { height
 #task .waits { margin: 12px 0 0; color: var(--stop); }
 #task .waits span { display: block; overflow-wrap: anywhere; }
 #task .waits span:first-child { font-weight: 600; }
+#task .needed { margin: 16px 0 0; }
+#task .needed h3 { margin: 0; font-size: 17px; color: var(--pending); }
+#task .needed ul { margin: 0; padding: 0; list-style: none; }
+#task .needed li { margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); }
+#task .needed p { margin: 0 0 6px; overflow-wrap: anywhere; }
+#task .needed .ask { font-weight: 600; }
+#task .needed .then { font-size: 15px; color: var(--quiet); }
+#task .needed .message { background: var(--page); }
+#task .needed .last { flex-wrap: wrap; }
+#task .needed .last button { min-width: 64px; min-height: 44px; }
+#task .needed .last button:not(.send) { background: none; border-color: var(--go); color: var(--go); }
 #task .about { margin: 16px 0 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
 #task .message { box-sizing: border-box; display: block; width: 100%; margin-top: 8px; padding: 12px 14px; font: inherit; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: 12px; resize: vertical; }
 #task .last { margin-top: 12px; display: flex; align-items: center; gap: 12px; }
