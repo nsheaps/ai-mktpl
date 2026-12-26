@@ -9,19 +9,19 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="page-version" content="1.0.2" />
+    <meta name="page-version" content="1.1.0" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss: ws://127.0.0.1:* ws://localhost:*; img-src data:; base-uri 'none'; form-action 'none'"
     />
-    <title>Call</title>
+    <title>Voice call</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=1.0.2" />
-    <script type="module" src="app.js?v=1.0.2"></script>
+    <link rel="stylesheet" href="style.css?v=1.1.0" />
+    <script type="module" src="app.js?v=1.1.0"></script>
   </head>
   <body>
     <header>
-      <div class="about"><span id="version">1.0.2</span> </div>
+      <div class="about"><span id="version">1.1.0</span> </div>
       <p id="status" role="status"></p>
       <p id="now" aria-hidden="true"></p>
       <p id="now-said" class="only-said" role="status"></p>
@@ -50,7 +50,7 @@
 
     <main>
       <form id="join">
-        <h1>Call</h1>
+        <h1>Voice call</h1>
         <label>
           Your name
           <input id="name" autocomplete="nickname" maxlength="60" placeholder="optional" />
@@ -65,10 +65,11 @@
             spellcheck="false"
             maxlength="200"
             placeholder="for example apple-river-stone-42"
-            aria-describedby="from-link"
+            aria-describedby="easy-code from-link"
             required
           />
         </label>
+        <p id="easy-code" role="status"></p>
         <p id="from-link" hidden>
           This code was in the link you opened. Whoever sent you the link may be the one who hears
           you. Only press Call if you trust them.
@@ -90,7 +91,15 @@
               </label>
               <div class="buttons">
                 <button id="mute" type="button" aria-pressed="false">Mute</button>
-                <button id="hold" class="primary" type="button" hidden>Hold to talk</button>
+                <button
+                  id="hold"
+                  class="primary"
+                  type="button"
+                  aria-description="Press once to begin and once more to end, or hold the space bar"
+                  hidden
+                >
+                  Hold to talk
+                </button>
                 <button id="hang-up" type="button">Hang up</button>
               </div>
             </li>
@@ -106,15 +115,23 @@
             </p>
           </div>
           <details id="tasks" open hidden>
-            <summary>Tasks <span id="tasks-open"></span> <span id="task-count"></span></summary>
-            <ul id="task-list"></ul>
+            <summary>
+              Tasks <span id="tasks-open" aria-hidden="true"></span> <span id="task-count"></span>
+            </summary>
+            <div id="task-list"></div>
           </details>
         </section>
         <div id="talk">
           <button id="wake" class="primary" type="button" hidden></button>
           <section id="transcript" aria-label="Transcript" tabindex="0">
+            <p id="nothing-said">What is said appears here.</p>
             <div id="entries" role="log"></div>
             <div id="live" aria-live="off"></div>
+            <div class="at-the-edge">
+              <button id="latest" type="button" aria-label="Jump to the latest message" hidden>
+                <span aria-hidden="true">↓</span>
+              </button>
+            </div>
           </section>
           <div id="typing"><p class="sent" role="status"></p></div>
         </div>
@@ -147,16 +164,17 @@
           <p class="hint"><a href="licenses.txt" target="_blank" rel="noreferrer">Licenses</a></p>
         </div>
         <div id="debug" role="tabpanel" aria-labelledby="tab-debug" hidden>
-          <dl id="facts"></dl>
           <button id="copy-facts" type="button">Copy all</button>
           <span id="copied" role="status"></span>
+          <p class="hint">The copy holds no names, codes, addresses or spoken words.</p>
+          <div id="facts"></div>
         </div>
       </div>
       <button class="close" type="button">Close</button>
     </dialog>
 
     <dialog id="task" aria-labelledby="task-title">
-      <h2 id="task-title"></h2>
+      <h2 id="task-title" tabindex="-1" autofocus></h2>
       <p id="task-state"></p>
       <div id="task-text" class="markdown"></div>
       <div id="task-needs"></div>
