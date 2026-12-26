@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Voice call</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=0.10.0">
+<script src="app.js?v=0.10.0" defer></script>
+</head>
+<body data-state="off">
+<button id="menu" type="button" aria-label="Debug and settings" aria-haspopup="dialog">⋮</button>
+<button id="show-tasks" type="button" aria-haspopup="dialog" hidden>Tasks</button>
+<main>
+  <!-- Beside what was said on a wide screen, above it on a narrow one. -->
+  <div id="side">
+    <h1>Voice call</h1>
+    <ul id="people" hidden></ul>
+    <p id="status" role="status">Off</p>
+    <p id="note" role="alert"></p>
+    <p id="unheard" hidden></p>
+
+    <!-- No name attribute on the fields: a form that is sent without the script would put the code in the address. -->
+    <form id="form" autocomplete="off">
+      <label for="name">Your name</label>
+      <input id="name" type="text" maxlength="40" autocomplete="nickname" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="optional">
+      <label for="code">Pairing code</label>
+      <input id="code" type="text" required autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="like word-word-word-000">
+      <p id="link-note" role="status"></p>
+      <button id="call" type="submit" disabled>Call</button>
+    </form>
+
+    <button id="sound" type="button" hidden>Play sound</button>
+    <button id="hold" type="button" hidden>Hold to talk</button>
+    <div class="controls">
+      <button id="mute" type="button" aria-pressed="false" hidden>Mute</button>
+      <button id="hang-up" type="button" hidden>Hang up</button>
+    </div>
+    <!-- The page puts it under the user's own dot. -->
+    <label id="mode" class="mode" hidden><input id="push-to-talk" class="toggle" type="checkbox" role="switch" aria-label="Push to talk"><span id="mode-name">Open mic</span></label>
+  </div>
+
+  <!-- Not read out by itself: it would talk over the call. -->
+  <section id="transcript" role="log" aria-live="off" aria-label="What was said" tabindex="0" hidden>
+    <p id="no-words"></p>
+    <ol id="lines"></ol>
+  </section>
+
+  <!-- The list is here on a wide screen, and in the window on a narrower one. -->
+  <aside id="tasks-side" aria-labelledby="tasks-title" tabindex="0" hidden>
+    <h2 id="tasks-title">Tasks</h2>
+    <div id="task-list"></div>
+  </aside>
+</main>
+<dialog id="window" aria-labelledby="window-title">
+  <div id="panel" tabindex="-1">
+    <h2 id="window-title">Voice call</h2>
+    <button id="close" type="button" aria-label="Close">×</button>
+    <div role="tablist" aria-orientation="vertical" aria-label="Voice call">
+      <button id="tab-tasks" type="button" role="tab" data-tab="tasks" aria-controls="tasks" hidden>Tasks</button>
+      <button id="tab-debug" type="button" role="tab" data-tab="debug" aria-controls="debug">Debug</button>
+      <button id="tab-settings" type="button" role="tab" data-tab="settings" aria-controls="settings">Settings</button>
+    </div>
+    <div class="pages">
+      <div id="tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden></div>
+      <div id="debug" role="tabpanel" aria-labelledby="tab-debug">
+        <div id="facts"></div>
+        <button id="copy" type="button">Copy</button>
+        <p id="copied" role="status"></p>
+        <p class="hint">No names, codes, addresses or anything that was said.</p>
+      </div>
+      <div id="settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <section>
+          <h3>You</h3>
+          <label class="row wide"><span><b>Your name</b><small>From the next call on. Kept in this browser.</small></span><input id="set-name" type="text" maxlength="40" autocomplete="nickname" autocorrect="off" spellcheck="false" placeholder="optional"></label>
+        </section>
+        <section>
+          <h3>Microphone</h3>
+          <label class="row"><span><b>Push to talk</b><small>Heard only while you hold the button or the space bar.</small></span><input id="set-push" class="toggle" type="checkbox" role="switch"></label>
+        </section>
+      </div>
+    </div>
+  </div>
+</dialog>
+<div id="update" class="toast" role="status" inert><span></span> <button type="button">Refresh</button> <button type="button" aria-label="Close">×</button></div>
+</body>
+</html>
