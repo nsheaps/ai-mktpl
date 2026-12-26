@@ -2,23 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="page-version" content="1.0.1" />
+    <meta name="page-version" content="1.0.2" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss: ws://127.0.0.1:* ws://localhost:*; img-src data:; base-uri 'none'; form-action 'none'"
     />
     <title>Call</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=1.0.1" />
-    <script type="module" src="app.js?v=1.0.1"></script>
+    <link rel="stylesheet" href="style.css?v=1.0.2" />
+    <script type="module" src="app.js?v=1.0.2"></script>
   </head>
   <body>
     <header>
-      <div class="about"><span id="version">1.0.1</span> <strong>Preview</strong></div>
+      <div class="about"><span id="version">1.0.2</span> <strong>Preview</strong></div>
       <p id="status" role="status"></p>
       <p id="now" aria-hidden="true"></p>
       <p id="now-said" class="only-said" role="status"></p>
@@ -41,14 +44,17 @@
 
     <div id="update" role="alert" hidden>
       <span id="update-text"></span>
-      <button id="update-now" type="button" hidden>Reload now</button>
+      <button id="update-now" type="button">Reload now</button>
       <button id="update-cancel" type="button">Not now</button>
     </div>
 
     <main>
       <form id="join">
         <h1>Call</h1>
-        <label>Your name <input id="name" autocomplete="nickname" maxlength="60" /></label>
+        <label>
+          Your name
+          <input id="name" autocomplete="nickname" maxlength="60" placeholder="optional" />
+        </label>
         <label>
           Code
           <input
@@ -58,9 +64,15 @@
             autocorrect="off"
             spellcheck="false"
             maxlength="200"
+            placeholder="for example apple-river-stone-42"
+            aria-describedby="from-link"
             required
           />
         </label>
+        <p id="from-link" hidden>
+          This code was in the link you opened. Whoever sent you the link may be the one who hears
+          you. Only press Call if you trust them.
+        </p>
         <button class="primary" type="submit" disabled>Call</button>
         <p id="problem" role="alert"></p>
       </form>
@@ -94,7 +106,7 @@
             </p>
           </div>
           <details id="tasks" open hidden>
-            <summary>Tasks <span id="task-count"></span></summary>
+            <summary>Tasks <span id="tasks-open"></span> <span id="task-count"></span></summary>
             <ul id="task-list"></ul>
           </details>
         </section>
