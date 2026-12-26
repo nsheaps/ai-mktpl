@@ -9,19 +9,19 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="page-version" content="1.1.1" />
+    <meta name="page-version" content="1.1.2" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss: ws://127.0.0.1:* ws://localhost:*; img-src data:; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss: ws://127.0.0.1:* ws://localhost:*; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'"
     />
     <title>Voice call</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=1.1.1" />
-    <script type="module" src="app.js?v=1.1.1"></script>
+    <link rel="stylesheet" href="style.css?v=1.1.2" />
+    <script type="module" src="app.js?v=1.1.2"></script>
   </head>
   <body>
     <header>
-      <div class="about">v<span id="version">1.1.1</span> </div>
+      <div class="about">v<span id="version">1.1.2</span> </div>
       <p id="status" role="status"></p>
       <p id="now" aria-hidden="true"></p>
       <p id="here"></p>
@@ -180,14 +180,23 @@
           </label>
           <p class="hint">
             Short tones when somebody comes or leaves, when the connection is lost or back, and when
-            the call ends.
+            the call ends. Also when the session has taken your words, every 4 seconds while it
+            works, when it needs you, and when you mute or unmute.
+          </p>
+          <label class="switch" hidden>
+            <span>Keep the call going in the background</span>
+            <input id="background" type="checkbox" role="switch" />
+          </label>
+          <p class="hint" hidden>
+            Makes a very faint sound every 20 seconds while another app is in front or the screen is
+            off, so that the phone doesn't pause this page.
           </p>
           <label class="switch">
-            <span>Show replies that were never said</span>
+            <span>Show replies I talked over</span>
             <input id="unheard" type="checkbox" role="switch" />
           </label>
           <p class="hint">
-            For example because you went on talking. They are marked with "not heard".
+            They were never said, because you went on talking. They are marked with "not heard".
           </p>
           <label class="switch">
             <span>Update by itself</span>
@@ -202,6 +211,23 @@
           <button id="copy-facts" type="button">Copy all</button>
           <button id="write-seen" type="button">Put background lines into the message</button>
           <span id="copied" role="status"></span>
+          <label for="sound-try"
+            >Sound try, for a voice that gets quiet while the phone sleeps</label
+          >
+          <select id="sound-try" autocomplete="off" aria-describedby="sound-try-hint">
+            <option value="none" selected>As always</option>
+            <option value="media">With a media file: stops music, perhaps navigation</option>
+            <option value="media-release">
+              The same, and the microphone only while you talk: stops music, perhaps navigation
+            </option>
+            <option value="raw">Microphone without processing</option>
+          </select>
+          <p id="sound-try-hint" class="hint">
+            It counts until the page reloads, also by itself; then it is "As always" again. With a
+            media file, music in other apps stops for the whole call, and navigation may, too. If
+            the microphone is only open while you talk, your first word can be lost. Without
+            processing, the session can hear itself from a loudspeaker.
+          </p>
           <p class="hint">The copy holds no names, codes, addresses or spoken words.</p>
           <div id="facts"></div>
         </div>
