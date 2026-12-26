@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="page-version" content="1.0.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss: ws://127.0.0.1:* ws://localhost:*; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Call</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css?v=1.0.0" />
+    <script type="module" src="app.js?v=1.0.0"></script>
+  </head>
+  <body>
+    <header>
+      <div class="about"><span id="version">1.0.0</span> <strong>Preview</strong></div>
+      <p id="status" role="status"></p>
+      <div class="menu">
+        <button
+          id="menu-button"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label="Menu"
+        >
+          ⋮
+        </button>
+        <div id="menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-tab="settings">Settings</button>
+          <button type="button" role="menuitem" data-tab="debug">Debug</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="update" role="alert" hidden>
+      <span id="update-text"></span>
+      <button id="update-cancel" type="button">Not now</button>
+    </div>
+
+    <main>
+      <form id="join">
+        <h1>Call</h1>
+        <label>Your name <input id="name" autocomplete="nickname" maxlength="60" /></label>
+        <label>
+          Code
+          <input
+            id="code"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            maxlength="200"
+            required
+          />
+        </label>
+        <button class="primary" type="submit" disabled>Call</button>
+        <p id="problem" role="alert"></p>
+      </form>
+
+      <div id="call" hidden>
+        <section id="side" aria-label="Call">
+          <button id="wake" class="primary" type="button" hidden></button>
+          <ul id="people" aria-label="In the call">
+            <li id="me">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="name"></span>
+              <span class="doing"></span>
+              <button id="mute" type="button" aria-pressed="false">Mute</button>
+              <button id="hold" type="button" hidden>Hold to talk</button>
+            </li>
+          </ul>
+          <p id="notice" role="status"></p>
+          <p id="simpler" role="status"></p>
+          <button id="hang-up" type="button">Hang up</button>
+          <details id="tasks" open hidden>
+            <summary>Tasks <span id="task-count"></span></summary>
+            <ul id="task-list"></ul>
+          </details>
+        </section>
+        <div id="talk">
+          <section id="transcript" aria-label="Transcript" tabindex="0">
+            <div id="entries" role="log"></div>
+            <div id="live" aria-live="off"></div>
+          </section>
+          <div id="typing"><p class="sent" role="status"></p></div>
+        </div>
+      </div>
+    </main>
+
+    <dialog id="window" aria-label="Settings and debug">
+      <div class="window">
+        <div class="tabs" role="tablist" aria-orientation="vertical">
+          <button id="tab-settings" type="button" role="tab" aria-controls="settings">
+            Settings
+          </button>
+          <button id="tab-debug" type="button" role="tab" aria-controls="debug">Debug</button>
+        </div>
+        <div id="settings" role="tabpanel" aria-labelledby="tab-settings">
+          <label>Your name <input id="settings-name" maxlength="60" /></label>
+          <p class="hint">A new name counts from the next call on.</p>
+          <label class="switch">
+            <span>Push to talk</span>
+            <input id="push" type="checkbox" role="switch" />
+          </label>
+          <p class="hint">Hold the button or the space bar while you talk.</p>
+          <label class="switch">
+            <span>Update by itself</span>
+            <input id="update-switch" type="checkbox" role="switch" />
+          </label>
+          <p class="hint">
+            Reloads for a new version in a quiet moment and comes back into the call.
+          </p>
+        </div>
+        <div id="debug" role="tabpanel" aria-labelledby="tab-debug" hidden>
+          <dl id="facts"></dl>
+          <button id="copy-facts" type="button">Copy all</button>
+          <span id="copied" role="status"></span>
+        </div>
+      </div>
+      <button class="close" type="button">Close</button>
+    </dialog>
+
+    <dialog id="task" aria-labelledby="task-title">
+      <h2 id="task-title"></h2>
+      <p id="task-state"></p>
+      <div id="task-text" class="markdown"></div>
+      <div id="task-needs"></div>
+      <div id="task-comment"><p class="sent" role="status"></p></div>
+      <button class="close" type="button">Close</button>
+    </dialog>
+  </body>
+</html>
