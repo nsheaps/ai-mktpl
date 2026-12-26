@@ -8,12 +8,15 @@
 <meta name="color-scheme" content="light dark">
 <title>Voice call</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=0.10.5">
-<script src="app.js?v=0.10.5" defer></script>
+<link rel="stylesheet" href="style.css?v=0.10.6">
+<script src="app.js?v=0.10.6" defer></script>
 </head>
 <body data-state="off">
 <button id="menu" type="button" aria-label="Debug and settings" aria-haspopup="dialog">⋮</button>
-<button id="show-tasks" type="button" aria-haspopup="dialog" hidden>Tasks</button>
+<div id="corner">
+  <button id="show-tasks" type="button" aria-haspopup="dialog" hidden>Tasks</button>
+  <span id="version"></span>
+</div>
 <main>
   <!-- Beside what was said on a wide screen, above it on a narrow one. -->
   <div id="side">
@@ -83,7 +86,7 @@
         </section>
         <section>
           <h3>This page</h3>
-          <label class="row"><span><b>Update by itself</b><small>A new version loads after 10 seconds, and you are back in the call.</small></span><input id="set-update" class="toggle" type="checkbox" role="switch"></label>
+          <label class="row"><span><b>Update by itself</b><small>A new version loads after 10 seconds, once nobody has talked for 5, and you are back in the call.</small></span><input id="set-update" class="toggle" type="checkbox" role="switch"></label>
         </section>
       </div>
     </div>

@@ -154,7 +154,7 @@ body:is(:not([data-state="off"]), :has(#transcript:not([hidden]))) main { height
 #task-list li::before { content: ""; position: absolute; left: 2px; top: 12px; width: 12px; height: 12px; border: 2px solid var(--quiet); border-radius: 50%; }
 #task-list .in_progress { font-weight: 600; }
 #task-list .in_progress::before { border-color: var(--busy); background: var(--busy); }
-#task-list .blocked { color: var(--stop); font-weight: 600; }
+#task-list .blocked { display: block; color: var(--stop); font-weight: 600; }
 #task-list .completed { color: var(--quiet); }
 #task-list .completed::before { content: "✓"; border: 0; top: 8px; }
 #task-list summary { min-height: 44px; display: list-item; line-height: 44px; color: var(--quiet); cursor: pointer; }
@@ -163,7 +163,11 @@ body:is(:not([data-state="off"]), :has(#transcript:not([hidden]))) main { height
 #task-list .open:hover { background: var(--field); }
 #task-list .none { margin: 8px 0; color: var(--quiet); }
 .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#show-tasks { position: absolute; z-index: 1; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); min-height: 44px; padding: 0 12px; font-size: 15px; border-color: var(--line); background: var(--field); color: var(--ink); }
+#corner { position: absolute; z-index: 1; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 10px; }
+#version { font-size: 12px; color: var(--quiet); }
+/* Beside the button it would reach into the title. */
+@media (max-width: 480px) { #corner { flex-direction: column; align-items: flex-start; gap: 4px; } }
+#show-tasks { min-height: 44px; padding: 0 12px; font-size: 15px; border-color: var(--line); background: var(--field); color: var(--ink); }
 
 /* A small phone, where a name of two rows would push the text off the screen. */
 @media (max-width: 639px) and (max-height: 620px) {
