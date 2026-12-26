@@ -186,6 +186,17 @@ textarea {
   background: none;
   text-align: left;
 }
+#menu .hint {
+  display: block;
+  margin: 0;
+}
+#join .hint {
+  margin: -0.6rem 0 0;
+  text-align: center;
+}
+#mode-switch:disabled {
+  visibility: hidden;
+}
 #update {
   display: flex;
   flex-wrap: wrap;

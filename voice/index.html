@@ -9,19 +9,19 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="page-version" content="1.1.2" />
+    <meta name="page-version" content="1.1.3" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss: ws://127.0.0.1:* ws://localhost:*; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'"
     />
     <title>Voice call</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=1.1.2" />
-    <script type="module" src="app.js?v=1.1.2"></script>
+    <link rel="stylesheet" href="style.css?v=1.1.3" />
+    <script type="module" src="app.js?v=1.1.3"></script>
   </head>
   <body>
     <header>
-      <div class="about">v<span id="version">1.1.2</span> </div>
+      <div class="about">v<span id="version">1.1.3</span> </div>
       <p id="status" role="status"></p>
       <p id="now" aria-hidden="true"></p>
       <p id="here"></p>
@@ -39,6 +39,16 @@
         <div id="menu" role="menu" hidden>
           <button type="button" role="menuitem" data-tab="settings">Settings</button>
           <button type="button" role="menuitem" data-tab="debug">Debug</button>
+          <button
+            id="chat-switch"
+            type="button"
+            role="menuitem"
+            aria-describedby="chat-hint"
+            hidden
+          >
+            <span id="chat-name">Chat only</span>
+            <span id="chat-hint" class="hint" aria-hidden="true">No sound, microphone off</span>
+          </button>
         </div>
       </div>
     </header>
@@ -84,6 +94,10 @@
           you. Only press Call if you trust them.
         </p>
         <button class="primary" type="submit" disabled>Call</button>
+        <button id="join-chat" type="submit" aria-describedby="join-chat-hint" disabled>
+          Chat only
+        </button>
+        <p id="join-chat-hint" class="hint">No sound, microphone off</p>
         <p id="problem" role="alert"></p>
         <button id="instead" type="button" hidden>Join here instead</button>
       </form>
@@ -190,6 +204,14 @@
           <p class="hint" hidden>
             Makes a very faint sound every 20 seconds while another app is in front or the screen is
             off, so that the phone doesn't pause this page.
+          </p>
+          <label class="switch" hidden>
+            <span>Microphone only while you talk</span>
+            <input id="release" type="checkbox" role="switch" />
+          </label>
+          <p class="hint" hidden>
+            Your keyboard's dictation works, and the headset saves power. With the screen off,
+            replies may stop.
           </p>
           <label class="switch">
             <span>Show replies I talked over</span>
