@@ -9,6 +9,7 @@
   --green: #15803d;
   --amber: #a15c00;
   --amber-ring: #d97706;
+  --ring-rest: #c5cecb;
   --person: 0.45 0.12;
   --pill: 0.95 0.03;
   --gap: 0.75rem;
@@ -33,6 +34,7 @@
     --green: #4ade80;
     --amber: #fbbf24;
     --amber-ring: #fbbf24;
+    --ring-rest: #35413d;
     --person: 0.8 0.1;
     --pill: 0.3 0.04;
   }
@@ -95,6 +97,7 @@ header {
 }
 button,
 input,
+select,
 textarea {
   font: inherit;
   color: inherit;
@@ -121,6 +124,7 @@ button.primary {
   outline-offset: 1px;
 }
 input:not([type="checkbox"]),
+select,
 textarea {
   display: block;
   width: 100%;
@@ -128,6 +132,22 @@ textarea {
   border: 1px solid var(--quiet);
   border-radius: var(--round);
   background: var(--box);
+}
+#settings label:has(> select):not([hidden]) {
+  display: block;
+  margin-bottom: 1rem;
+}
+#desktop-mode:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 0.5rem var(--gap);
+  background: var(--panel);
+  font-size: 1.75rem;
+}
+#desktop-mode p {
+  flex: 1;
+  margin: 0;
 }
 .hint {
   margin: 0 0 1rem;
@@ -216,6 +236,9 @@ main {
 #join h1 {
   margin: 0;
 }
+#title,
+#here {
+  display: none; }
 #problem,
 .blocked {
   color: var(--danger);
@@ -409,9 +432,9 @@ main {
   width: calc(100% + 2 * var(--thick));
   height: calc(100% + 2 * var(--thick));
   border: var(--thick) solid var(--ring);
-  border-right-color: transparent;
+  border-top-color: var(--ring-rest);
   border-radius: 50%;
-  animation: turn 1.4s linear infinite;
+  animation: turn 1s linear infinite;
 }
 .dot[data-ring="waiting"] {
   border-width: 4px;
@@ -599,6 +622,26 @@ summary {
 #task-list [data-state="doing"] > span:nth-child(2) {
   font-weight: 700;
 }
+.mark.by-user {
+  align-self: start;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.4rem;
+  background: #c81e1e;
+  animation: ask 2.4s ease-in-out infinite;
+}
+@keyframes ask {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: scale(1.15) rotate(-6deg);
+  }
+  90% {
+    transform: scale(1.15) rotate(6deg);
+  }
+}
 @media (prefers-color-scheme: dark) {
   #task-list [data-state="next"] .mark {
     filter: brightness(0) invert(0.85);
@@ -664,13 +707,13 @@ summary {
 .entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "who ." "text when" "spoken ." "note .";
+  grid-template-areas: "who ." "text when" "spoken .";
   column-gap: 14px;
   margin-top: 4px;
 }
 .entry.mine {
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: ". who" "when text" ". spoken" ". note";
+  grid-template-areas: ". who" "when text" ". spoken";
 }
 .entry.first {
   margin-top: 10px;
@@ -773,12 +816,14 @@ summary {
   }
 }
 .note {
-  grid-area: note;
-  margin-bottom: 4px;
-  padding: 0 0.65rem;
   color: var(--quiet);
-  font-size: 0.8rem;
-  font-style: italic;
+  font-size: 0.875rem;
+}
+.mine .text {
+  text-align: right;
+}
+.mine .text :is(ul, ol, pre, table, blockquote) {
+  text-align: left;
 }
 .words .text,
 .live .text {
@@ -792,7 +837,7 @@ summary {
   display: none;
   margin: 1rem 0;
   color: var(--quiet);
-  text-align: center;
+  font-size: 1.0625rem;
 }
 #transcript:has(#entries:empty):has(#live:empty) #nothing-said {
   display: block;
@@ -1022,13 +1067,21 @@ legend {
   #call {
     grid-template-columns: clamp(19.5rem, 28vw, 23rem) minmax(0, 1fr);
   }
+  #title {
+    display: block;
+    margin: 0;
+    color: var(--quiet);
+    font-size: 0.875rem;
+    font-weight: 400;
+    text-align: center;
+  }
   #people,
   #people:has(> :nth-child(4)) {
     --dot: 96px;
     --one: 6.5rem;
     --between: 1.75rem;
     --buttons: 4rem;
-    --word: 3.1rem;
+    --word: 4.4rem;
     --left: calc((var(--one) - 100cqw) / 2);
     container-type: inline-size;
     display: flex;
@@ -1082,6 +1135,18 @@ legend {
     white-space: nowrap;
     font-size: 28px;
     line-height: 1.3;
+  }
+  #here {
+    display: block;
+    position: absolute;
+    top: calc(100% + 28px * 1.3);
+    left: var(--left);
+    width: 100cqw;
+    margin: 0;
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   #me .buttons {
     position: absolute;
