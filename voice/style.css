@@ -154,6 +154,7 @@ body:is(:not([data-state="off"]), :has(#transcript:not([hidden]))) main { height
 #task-list li::before { content: ""; position: absolute; left: 2px; top: 12px; width: 12px; height: 12px; border: 2px solid var(--quiet); border-radius: 50%; }
 #task-list .in_progress { font-weight: 600; }
 #task-list .in_progress::before { border-color: var(--busy); background: var(--busy); }
+#task-list .blocked { color: var(--stop); font-weight: 600; }
 #task-list .completed { color: var(--quiet); }
 #task-list .completed::before { content: "✓"; border: 0; top: 8px; }
 #task-list summary { min-height: 44px; display: list-item; line-height: 44px; color: var(--quiet); cursor: pointer; }
