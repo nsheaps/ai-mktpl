@@ -12,7 +12,7 @@ Everything runs in your account, without administrator rights. Nothing starts wh
 | Speech, `speech/main.ts`                 | From the first call until the background program ends | Hearing and voice                                                             |
 | An `ollama serve` of its own             | With speech, if Ollama and the voice are there        | Runs the voice                                                                |
 
-- `hooks/context-used.ts` is a [mod](https://code.claude.com/docs/en/plugins/mods/overview): a function that Claude Code itself calls. It reads how full the session's context is, for a line on the page, and sends no request.
+- `hooks/context-used.ts` is a [mod](https://code.claude.com/docs/en/plugins/mods/overview): a function that Claude Code itself calls. It reads how full the session's context is, for a line on the page, and sends no request. The size shown can be larger than what the session may use.
 - Speech and Ollama get only the names from [session/env.ts](session/env.ts), not the session's whole environment.
 
 **Off unless you choose them** in [speech.json](speech/README.md#settings): Whisper as a second recogniser, the Mac's own voices, and Vietnamese as a second language.

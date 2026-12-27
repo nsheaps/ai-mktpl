@@ -114,7 +114,7 @@ look() {
   # Its package comes with link, so before that there is nothing to try.
   local page=""
   if [[ "$missing" != *" link"* && -e "$(fact comms 3)/page/own.ts" ]]; then
-    if (bun --no-install "$here/load.ts" page "$(fact comms 3)") >/dev/null 2>&1; then echo "  ok       page: this Mac can build it"
+    if (loads page "$(fact comms 3)") >/dev/null 2>&1; then echo "  ok       page: this Mac can build it"
     else page=1; echo "  broken   page: it can't be built on this Mac. Until that is repaired, the call needs another page, in the setting Address of the page"; fi
   fi
   echo
@@ -267,7 +267,9 @@ if [[ "$1" == without ]]; then
   done
   umask 077
   mkdir -p "$data"
-  printf '%s\n' "$@" > "$data/setup-without"
+  # What was declined before stays declined.
+  declined="$({ cat "$data/setup-without" 2>/dev/null; printf '%s\n' "$@"; } | sort -u)"
+  printf '%s\n' "$declined" > "$data/setup-without"
   echo "No reminder any more because of: $*. They can be fetched later all the same."
   exit 0
 fi
