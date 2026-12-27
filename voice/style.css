@@ -257,6 +257,9 @@ main {
 #problem {
   margin: 0;
 }
+#unsent .hint {
+  margin-bottom: 0.5rem;
+}
 
 #call {
   display: grid;
