@@ -190,7 +190,7 @@ textarea {
   display: block;
   margin: 0;
 }
-#join .hint {
+:is(#join, #taken) .hint {
   margin: -0.6rem 0 0;
   text-align: center;
 }
@@ -210,7 +210,8 @@ main {
   flex: 1;
   min-height: 0;
 }
-#join {
+#join,
+#taken {
   display: grid;
   gap: 1rem;
   max-width: 24rem;
@@ -221,7 +222,7 @@ main {
   display: grid;
   grid-template: minmax(0, 1fr) / clamp(15rem, 28vw, 22rem) minmax(0, 1fr);
 }
-.after #join {
+.after :is(#join, #taken) {
   align-content: start;
   margin: 0;
   padding: var(--gap);
@@ -244,7 +245,7 @@ main {
   background: var(--panel);
   font-size: 0.875rem;
 }
-#join h1 {
+:is(#join, #taken) h1 {
   margin: 0;
 }
 #title,
@@ -254,8 +255,41 @@ main {
 .blocked {
   color: var(--danger);
 }
-#problem {
+#problem,
+#taken-by {
   margin: 0;
+}
+#join h1 {
+  order: -3;
+}
+#problem {
+  order: -2;
+}
+#come-back {
+  order: -1;
+}
+#problem:empty {
+  display: none;
+}
+#not-started {
+  position: absolute;
+  inset: auto 0;   max-width: 24rem;
+  margin: 8vh auto 0;
+  padding: 0 var(--gap);
+  animation: comes-late 8s step-end !important; }
+#not-started ~ #join {
+  animation: goes-late 8s step-end forwards !important;
+}
+@keyframes comes-late {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes goes-late {
+  to {
+    display: none;
+    visibility: hidden;
+  }
 }
 #unsent .hint {
   margin-bottom: 0.5rem;
@@ -454,9 +488,20 @@ main {
   border-width: 4px;
   border-style: dotted;
 }
-.dot[data-ring="off"] {
+.dot:is([data-ring="muted"], [data-ring="off"]) {
   --ring: var(--quiet);
+}
+.dot[data-ring="off"] {
   border-style: dashed;
+}
+.dot svg {
+  display: none;
+  width: 60%;
+  height: 60%;
+  fill: var(--quiet);
+}
+.dot[data-ring="muted"] svg {
+  display: block;
 }
 .dot:not([data-ring="heard"]) .ball {
   display: none;
@@ -496,9 +541,13 @@ main {
   color: var(--danger);
 }
 .model {
+  max-width: 100%;
   font-size: 0.75rem;
+  line-height: 1.25;
   color: var(--quiet);
 }
+.model > :is(.which, .context) {
+  display: inline-block; }
 #me button {
   width: 100%;
   margin-top: 0.3rem;
@@ -1229,6 +1278,14 @@ legend {
   #people:has(> :nth-child(4)) .dot {
     --thick: 4px;
   }
+    #people .model {
+    font-size: 0.7rem;
+    line-height: 0.75rem;
+  }
+  #people:not(:has(> :nth-child(3))) .model {
+    width: max-content;
+    max-width: 10.75rem;
+  }
     #people .name {
     min-height: 2.9em;
   }
@@ -1288,7 +1345,7 @@ legend {
     grid-template: auto minmax(12rem, 1fr) / minmax(0, 1fr);
     overflow-y: auto;
   }
-  .after #join {
+  .after :is(#join, #taken) {
     overflow-y: visible;
     border-bottom: 1px solid var(--line);
   }
@@ -1471,6 +1528,18 @@ legend {
   #people .model {
     display: none;
   }
+    #people:not(:has(> :nth-child(3))) .model:not([hidden]) {
+    display: block;
+    grid-area: 3 / 1 / span 2 / span 2;
+    align-self: start;
+    justify-self: start;
+    overflow: clip;
+    font-size: min(0.68rem, 3.4vw);
+    line-height: 0.84rem;
+  }
+  #people:not(:has(> :nth-child(3))) li:not(#me):has(> .model:not([hidden])) {
+    grid-row: span 4;
+  }
   #me #hang-up,
   #me #mode,
   #me #mute,
@@ -1498,7 +1567,7 @@ legend {
   #hold {
     grid-column: 5;
   }
-    #people:not(:has(> :nth-child(3))) :is(.dot, .name, .doing) {
+    #people:not(:has(> :nth-child(3)), :has(.model:not([hidden]))) :is(.dot, .name, .doing) {
     position: relative;
     top: 0.84rem;
   }
