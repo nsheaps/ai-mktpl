@@ -1,0 +1,12 @@
+{
+  "name": "agent-comms",
+  "version": "1.0.0",
+  "description": "Lets sessions on one Mac find each other and exchange messages through one background process, and brings the page for calls with a session. In development.",
+  "author": {
+    "name": "Nathan Heaps",
+    "url": "https://github.com/nsheaps"
+  },
+  "keywords": ["sessions", "messages", "multi-agent", "voice", "webrtc"],
+  "homepage": "https://github.com/nsheaps/ai-mktpl/tree/main/plugins/agent-comms",
+  "repository": "https://github.com/nsheaps/ai-mktpl"
+}

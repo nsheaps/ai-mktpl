@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "call": {
+      "command": "bun",
+      "args": ["--no-install", "${CLAUDE_PLUGIN_ROOT}/session/server.ts"],
+      "env": {
+        "AGENT_VOICE_CODE_COMMAND": "${user_config.code_command}",
+        "AGENT_VOICE_VOICE": "${user_config.voice}",
+        "AGENT_VOICE_PAGE_SETTING": "${user_config.page}"
+      }
+    }
+  }
+}

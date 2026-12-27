@@ -1,0 +1,33 @@
+{
+  "name": "agent-voice-next",
+  "version": "0.1.8",
+  "description": "Talk with a Claude Code session: open a call from a page, say something, hear the reply. Recognises and makes speech on the Mac. Needs agent-comms for the connection and the page. In development.",
+  "author": {
+    "name": "Nathan Heaps",
+    "url": "https://github.com/nsheaps"
+  },
+  "keywords": ["voice", "speech", "call"],
+  "userConfig": {
+    "code_command": {
+      "type": "string",
+      "title": "Command for the code",
+      "description": "A command that prints the code of your call, such as your password manager's. Leave it empty to get a new code each time.",
+      "default": ""
+    },
+    "voice": {
+      "type": "string",
+      "title": "Voice",
+      "description": "Name of the voice for replies. Leave it empty for the usual one.",
+      "default": ""
+    },
+    "page": {
+      "type": "string",
+      "title": "Address of the page",
+      "description": "Where you open the page for the call. With a new code, the session tells you this address. It begins with https://, or with http:// at 127.0.0.1 or localhost.",
+      "default": ""
+    }
+  },
+  "homepage": "https://github.com/nsheaps/ai-mktpl/tree/main/plugins/agent-voice-next",
+  "repository": "https://github.com/nsheaps/ai-mktpl",
+  "dependencies": ["agent-comms"]
+}

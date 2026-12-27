@@ -1,0 +1,7 @@
+[
+  {
+    "name": "agent-communication-channel",
+    "command": "command -v bun >/dev/null || exit 0; exec bun --no-install \"${CLAUDE_PLUGIN_ROOT}/session/watch.ts\"",
+    "description": "agent-communication-channel"
+  }
+]

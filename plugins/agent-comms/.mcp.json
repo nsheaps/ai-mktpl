@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "comms": {
+      "command": "bun",
+      "args": ["--no-install", "${CLAUDE_PLUGIN_ROOT}/session/server.ts"]
+    }
+  }
+}
