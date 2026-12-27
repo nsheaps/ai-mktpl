@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { FRAME_BYTES, FRAME_MS, join, samples, type Send } from "./frames.ts";
 import { installed } from "./macvoice.ts";
+import { LIMIT_MS } from "./phonon.ts";
 import { engines, Service } from "./service.ts";
 import { readSettings } from "./settings.ts";
 import { Status } from "./status.ts";
@@ -45,7 +46,7 @@ function start(send: Send): Service {
     send(frame);
   };
   const status = new Status(told);
-  return new Service(engines(settings, status), status, settings, told);
+  return new Service(engines(settings, status, undefined, LIMIT_MS), status, settings, told);
 }
 
 async function say() {

@@ -45,5 +45,5 @@ Two more, not from these programs:
 - **Words can be misheard.** The session is told to ask back before something that can't be undone. That is an instruction to the model, not a lock.
 - **A television or another person** near the microphone can be taken for you.
 - **English only,** unless you switch on Vietnamese. The voice speaks English.
-- **A hosted page:** whoever hosts it can change it, and sees the code when the page is reloaded.
+- **A page at another address:** whoever hosts it can change it, and sees the code when the page is reloaded. With the page from this computer nobody else is involved.
 - No proxy and no relay, see [the limits of agent-comms](../agent-comms/WHAT-IT-DOES.md#limits).

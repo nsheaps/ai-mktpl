@@ -14,6 +14,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 data="${AGENT_COMMS_DIR:-$HOME/.agent-comms}"
 kept="$data/registry"
 public="https://registry.npmjs.org/"
+BUN="${AGENT_COMMS_BUN:-bun}"
 stop() { echo "STOP: $*" >&2; exit 1; }
 
 # The address that npm or Bun on this Mac would use. Only this one line of their files is read: others can
@@ -51,8 +52,8 @@ own_registries() { # the group and the host only: the rest can hold a password, 
 
 facts="" # name, there or not, where it belongs, where its package.json is
 read_facts() {
-  command -v bun >/dev/null || return 0
-  facts="$(bun --no-install "$here/facts.ts")" || stop "it can't be seen what is there."
+  command -v "$BUN" >/dev/null || return 0
+  facts="$("$BUN" --no-install "$here/facts.ts")" || stop "it can't be seen what is there."
 }
 fact() { awk -F'\t' -v name="$1" -v n="$2" '$1 == name { print $n; exit }' <<< "$facts"; }
 
@@ -61,7 +62,7 @@ since() { [[ "$(printf '%s\n%s\n' "$1" "$2" | sort -t. -k1,1n -k2,2n -k3,3n | he
 # Ends with 0 only if the packages can really be used. Every other end is a no, also one by macOS.
 loads() { # <name> [folder]
   if [[ "$1" == link ]]; then set -- link "$(fact comms 3)" ${2:+"$2"}; fi
-  bun --no-install "$here/load.ts" "$@"
+  "$BUN" --no-install "$here/load.ts" "$@"
 }
 can_use() { # <name>: there, and for packages also usable
   [[ "$(fact "$1" 2)" == yes ]] || return 1
@@ -75,7 +76,7 @@ look() {
   if [[ "$(uname -s) $(uname -m)" == "Darwin arm64" ]]; then echo "  ok       Apple chip"
   else echo "  MISSING  A Mac with an Apple chip: speech doesn't work without one"; fi
   version="$(/bin/sh "$here/../../hooks/check.sh" | sed -nE 's/.*"systemMessage":"([^"]*)".*/\1/p')"
-  if [[ -z "$version" ]]; then echo "  ok       Bun $(bun --version)"; else echo "  MISSING  $version"; ok=""; fi
+  if [[ -z "$version" ]]; then echo "  ok       Bun $("$BUN" --version)"; else echo "  MISSING  $version"; ok=""; fi
   # The first one in the PATH. A session can have been started with another.
   if program="$(command -v claude)" && version="$(claude --version 2>/dev/null)"; then
     version="${version%% *}"
@@ -110,6 +111,12 @@ look() {
   part model "the model for hearing, English" "731,357,568 bytes" "NVIDIA Open Model License" "$MODEL_AT"
   part voice "the voice for replies, phonon" "112,906,867 bytes in 230 files" "Apache 2.0" "$VOICE_AT"
   part whisper "a second model for hearing, which is off. It also needs \"fallback\": \"whisper\" in $data/speech.json, and: brew install whisper-cpp" "487,614,201 bytes" "MIT" "$WHISPER_AT"
+  # Its package comes with link, so before that there is nothing to try.
+  local page=""
+  if [[ "$missing" != *" link"* && -e "$(fact comms 3)/page/own.ts" ]]; then
+    if (bun --no-install "$here/load.ts" page "$(fact comms 3)") >/dev/null 2>&1; then echo "  ok       page: this Mac can build it"
+    else page=1; echo "  broken   page: it can't be built on this Mac. Until that is repaired, the call needs another page, in the setting Address of the page"; fi
+  fi
   echo
   local own; own="$(own_registries)"
   if [[ -n "$own" ]]; then
@@ -121,7 +128,7 @@ look() {
   if [[ -n "$missing" ]]; then
     echo "Checksums: packages in the two bun.lock files, model $MODEL_SHA, whisper $WHISPER_SHA, voice by the name of each file."
     echo "Nothing was fetched. After a yes: setup.sh get$missing"
-  else echo "All is there."; fi
+  elif [[ -z "$page" ]]; then echo "All is there."; fi
 }
 
 MODEL_AT="https://huggingface.co/handy-computer/parakeet-unified-en-0.6b-gguf/resolve/843b1b175ace04f5a89d379c79e2518c0d065b25/parakeet-unified-en-0.6b-Q8_0.gguf"
@@ -154,7 +161,7 @@ packages() { # <name>
   beside "$to"
   if [[ -n "$from" ]]; then
     [[ -d "$from" ]] || stop "--from needs the folder with the .tgz files."
-    bun --no-install "$here/from-folder.ts" "$from" > "$work/port" &
+    "$BUN" --no-install "$here/from-folder.ts" "$from" > "$work/port" &
     server=$!
     for _ in {1..50}; do [[ -s "$work/port" ]] && break; sleep 0.1; done
     address="http://127.0.0.1:$(cat "$work/port")/"
@@ -167,14 +174,16 @@ packages() { # <name>
     own_registries
   fi
   # The program itself: what stands for it in the PATH may need the user's home folder.
-  bun="$(bun --no-install -e 'console.log(process.execPath)')"
+  bun="$("$BUN" --no-install -e 'console.log(process.execPath)')"
   mkdir "$work/new"
   cp "$source/package.json" "$source/bun.lock" "$work/new/"
   # An empty cache of its own: what lies in Bun's isn't compared with the checksums again.
-  (cd "$work/new" && HOME="$home" XDG_CONFIG_HOME="$config" NO_PROXY="127.0.0.1${NO_PROXY:+,$NO_PROXY}" BUN_INSTALL_CACHE_DIR="$work/cache" \
-    "$bun" install --frozen-lockfile --production --ignore-scripts --linker hoisted --registry "$address" >&2) ||
+  (cd "$work/new" || exit
+    # The files come from this Mac. A registry may need the proxy.
+    if [[ -n "$from" ]]; then unset {HTTP,HTTPS,ALL}_PROXY {http,https,all}_proxy {npm_config,NPM_CONFIG}_{proxy,https_proxy,PROXY,HTTPS_PROXY}; fi
+    HOME="$home" XDG_CONFIG_HOME="$config" BUN_INSTALL_CACHE_DIR="$work/cache" "$bun" install --frozen-lockfile --production --ignore-scripts --linker hoisted --registry "$address" >&2) ||
     stop "$1: a package couldn't be fetched from $address, or its checksum was wrong. Nothing was kept."
-  bun --no-install "$here/facts.ts" --check "$1" "$work/new" || stop "$1: the packages aren't complete. Nothing was kept."
+  "$BUN" --no-install "$here/facts.ts" --check "$1" "$work/new" || stop "$1: the packages aren't complete. Nothing was kept."
   (loads "$1" "$work/new") || stop "$1: $refused Nothing was kept."
   rm -rf "$to"
   mv "$work/new" "$to"
@@ -238,10 +247,10 @@ try() {
     return
   fi
   work="$(mktemp -d "${TMPDIR:-/tmp}/part-setup-XXXXXX")"
-  bun --no-install "$cli" say --out "$work/try.wav" "$text" || stop "the voice didn't work."
+  "$BUN" --no-install "$cli" say --out "$work/try.wav" "$text" || stop "the voice didn't work."
   [[ -s "$work/try.wav" ]] || stop "the voice made no sound."
   if [[ -z "$hears" ]]; then echo "The voice works. Hearing isn't there."; return; fi
-  heard="$(bun --no-install "$cli" hear "$work/try.wav")" || stop "the voice works, hearing didn't."
+  heard="$("$BUN" --no-install "$cli" hear "$work/try.wav")" || stop "the voice works, hearing didn't."
   for one in meeting starts tomorrow morning large room; do
     if grep -qiw "$one" <<< "$heard"; then same=$((same + 1)); fi
   done

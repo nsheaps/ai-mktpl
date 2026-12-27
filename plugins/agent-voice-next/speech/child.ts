@@ -45,6 +45,17 @@ export function serve(command: string[], cwd: string, env: Record<string, string
   };
 }
 
+/**
+ * Asks a program on this Mac, never through a proxy: that would get the text, unencrypted. Bun knows no way to
+ * say so for one request. It heeds `NO_PROXY` or `no_proxy`, whichever it finds, so adding to one isn't enough.
+ * Speech asks nobody but this Mac, so it needs no proxy at all.
+ */
+export function askHere(url: string, init?: BunFetchRequestInit): Promise<Response> {
+  for (const name of Object.keys(process.env))
+    if (/^(https?|all)_proxy$/i.test(name)) delete process.env[name];
+  return fetch(url, init);
+}
+
 export async function answers(ms: number, ask: () => Promise<unknown>): Promise<boolean> {
   for (const end = Date.now() + ms; Date.now() < end; await Bun.sleep(50))
     if (

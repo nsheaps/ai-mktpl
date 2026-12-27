@@ -14,7 +14,7 @@ How the page joins a call with the code. Which servers it uses and what they see
 2. **Meeting.** The page sends a sealed offer to that topic on both brokers, and the Mac answers there.
 3. **Direct.** From then on everything goes directly between the two, over WebRTC. The brokers are only needed to connect.
 
-An offer counts once and for five minutes, so a recorded one that is sent again does nothing. If the clocks of the two sides differ by more, the page says so.
+An offer counts once and for five minutes, so a recorded one that is sent again connects nobody. After the five minutes the Mac answers it with a short sealed refusal. If the clocks of the two sides differ by more than that, the page says so.
 
 ## When something breaks
 

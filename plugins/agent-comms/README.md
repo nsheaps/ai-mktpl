@@ -10,11 +10,12 @@ Lets Claude Code sessions on one Mac find each other and exchange messages. It a
 | [STORAGE.md](STORAGE.md)               | What is written, where, for how long, how to remove |
 | [DEPENDENCIES.md](DEPENDENCIES.md)     | What comes from others, with licences               |
 | [link/README.md](link/README.md)       | How a call is connected                             |
+| [page/README.md](page/README.md)       | The page: building it, what it connects to          |
 | [session/README.md](session/README.md) | Messages between sessions                           |
 
 ## Install
 
-It needs a Mac, [Bun](https://bun.sh) 1.4.0 or later and Claude Code 2.1.296 or later. Claude Code from its native installer is meant to work, but hasn't been tried yet.
+It needs a Mac, [Bun](https://bun.sh) 1.4.0 or later and Claude Code 2.1.296 or later. Claude Code from its native installer is meant to work, but hasn't been tried yet. This plugin alone doesn't tell you if one of them is too old; the setup of agent-voice does.
 
 ```
 /plugin marketplace add nsheaps/ai-mktpl
@@ -25,27 +26,30 @@ Then start a new session. Messages between sessions work at once and need nothin
 
 ## Settings
 
-All are variables, and all are optional. Set them where every session gets them, for example under `env` in `~/.claude/settings.json`. The background program takes them from the session that starts it, so a change counts from its next start.
+All are variables, and all are optional. Set them where every session gets them, for example under `env` in `~/.claude/settings.json`, except `AGENT_COMMS_BUN`. The background program takes them from the session that starts it, so a change counts from its next start.
 
-| Variable                                  | What for                                                                                                                                                                                                          |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AGENT_COMMS_DIR`                         | The data folder, in place of `~/.agent-comms`                                                                                                                                                                     |
-| `AGENT_COMMS_JOIN`                        | `0` keeps a session out of the messages, see [session/README.md](session/README.md)                                                                                                                               |
-| `AGENT_COMMS_LISTEN_MINUTES`              | If the session drops out of a call, the page goes on listening for so many minutes, and the session gets the words when it is back. 5 if it isn't set, 0 to 30. Anything else counts as 5 and is noted in the log |
-| `AGENT_COMMS_BROKERS`, `AGENT_COMMS_STUN` | Other servers for connecting, see [link/README.md](link/README.md)                                                                                                                                                |
+| Variable                                  | What for                                                                                                                                                                                                                                                                                     |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AGENT_COMMS_DIR`                         | The data folder, in place of `~/.agent-comms`                                                                                                                                                                                                                                                |
+| `AGENT_COMMS_JOIN`                        | `0` keeps a session out of the messages, see [session/README.md](session/README.md)                                                                                                                                                                                                          |
+| `AGENT_COMMS_LISTEN_MINUTES`              | If the session drops out of a call, the page goes on listening for so many minutes, and the session gets the words when it is back. 5 if it isn't set, 0 to 30. Anything else counts as 5 and is noted in the log                                                                            |
+| `AGENT_COMMS_PAGE`                        | Another port for the page on this computer, in place of 28417. `none` turns that page off                                                                                                                                                                                                    |
+| `AGENT_COMMS_BUN`                         | The whole path of another Bun, for both plugins, if the installed one is too old and can't be updated. If it isn't set, the first `bun` in the `PATH` counts. **Set this one in the environment that you start Claude Code from;** whether `env` in the settings is enough hasn't been tried |
+| `AGENT_COMMS_BROKERS`, `AGENT_COMMS_STUN` | Other servers for connecting, see [link/README.md](link/README.md)                                                                                                                                                                                                                           |
 
 ## The page
 
-You talk in a call from a page in the browser. Its address is a setting of agent-voice, **Address of the page**.
+You talk in a call from a page in the browser. The background program builds it from this folder and serves it at `http://localhost:28417/`, to this computer only. The session gives you the link.
 
-The page isn't in this folder yet; it comes before the first release.
+A phone or another computer can't open that one. For them, put the built page at an `https://` address and set that address in agent-voice, under **Address of the page**. How to build it is in [page/README.md](page/README.md).
 
 ## Folders
 
-| Folder     | Part                                                      |
-| ---------- | --------------------------------------------------------- |
-| `hub/`     | The background program, one for each user account         |
-| `link/`    | The connection between page and Mac                       |
-| `session/` | What a session has: tools, watcher and hooks for messages |
+| Folder     | Part                                                                      |
+| ---------- | ------------------------------------------------------------------------- |
+| `hub/`     | The background program, one for each user account                         |
+| `link/`    | The connection between page and Mac                                       |
+| `page/`    | The page for the browser, and the program that serves it on this computer |
+| `session/` | What a session has: tools, watcher and hooks for messages                 |
 
 The licence is [the marketplace's](../../LICENSE.md).

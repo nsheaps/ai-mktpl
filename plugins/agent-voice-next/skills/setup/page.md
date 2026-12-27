@@ -5,7 +5,7 @@ For the session that explains it. Words in **bold** are what the user sees there
 ## Join
 
 1. Open the link or the address in a browser: Chrome or Edge 117, Safari 16.4, Firefox 121, or newer.
-2. With a link, the code is in **Pairing code** already. The page then warns that whoever sent the link may be the one who hears you; here it came from this session. Without a link, type the code there. A name is optional.
+2. With a link, the code is in **Pairing code** already. If the page warns about that code, it isn't known to belong to a call that is open on this computer: don't join. Open the link that this session gave you once more. If the warning stays, ask this session to leave the call and open a new one: that gives a new code and a new link. Without a link, type the code there; with a fixed code, from the setting or a variable, there is never a link. A name is optional.
 3. Press **Call**. When the browser asks for the microphone, allow it. If it asks about the local network, allow that too.
 
 **Chat only** joins without sound and with the microphone off.

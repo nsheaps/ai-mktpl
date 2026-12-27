@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { cleanCode, codeFromCommand, codeIsLongEnough, newCode } from "./code.ts";
 import { HubClient, HubError, type Frame } from "./hub-client.ts";
+import type { CodeSource, LocalPage } from "./page.ts";
 import type { SessionLog } from "./session-log.ts";
 import {
   alive,
@@ -44,7 +45,14 @@ const UNKNOWN =
 const OVER = ["heard", "cut", "failed", "withdrawn", "shown"];
 
 /** `why`: the link can't start, so the call isn't open yet. */
-export type OpenResult = { call: string; read: number; made?: string; why?: string };
+export type OpenResult = {
+  call: string;
+  read: number;
+  made?: string;
+  /** Where the code comes from, if it wasn't made for this call. */
+  fixed?: CodeSource;
+  why?: string;
+};
 
 export class Call {
   id?: string;
@@ -73,6 +81,10 @@ export class Call {
   /** Why the link can't start, as long as it can't. The session has been told. */
   private noLink?: string;
   private noLinkSince = 0;
+  /** Where `code` comes from. */
+  private source?: CodeSource | "made";
+  /** The page wasn't ready, so the user has the new code but no link. */
+  private isLinkLate = false;
   /** `open` is waiting and tells the agent itself. */
   private asked = false;
   private lastRead = 0;
@@ -160,6 +172,13 @@ export class Call {
     return true;
   }
 
+  /** Not known for a code that the hub still had after a restart, unless it's the variable's. */
+  private codeSource() {
+    const { envCode } = this.settings;
+    const isVariable = envCode && this.code && cleanCode(envCode) === cleanCode(this.code);
+    return isVariable ? "variable" : this.source;
+  }
+
   /** The code from the environment, unless it was inherited from a session that is in its call. */
   private envCode(): string | undefined {
     const { envCode } = this.settings;
@@ -195,9 +214,10 @@ export class Call {
     }
     if (o.voice) this.voice = o.voice;
     let before = this.wanted;
-    let made: string | undefined;
+    let isNew = false;
     if (o.code) {
       this.code = o.code;
+      this.source = "chat";
       this.auto = false;
       this.only = undefined;
     } else if (!this.wanted) {
@@ -207,8 +227,10 @@ export class Call {
       });
       // A command can take a minute. If a call was opened meanwhile, such as with the user's code, it stays.
       if (this.wanted) before = true;
-      else if (code) this.code = code;
-      else {
+      else if (code) {
+        this.code = code;
+        this.source = "command";
+      } else {
         // A new call would leave the user alone in theirs, so first the agent is told what became of it.
         this.tellFailure();
         const isKnown = this.log.started && canRead(sessionFile(this.log.id));
@@ -216,7 +238,9 @@ export class Call {
           this.toldUnknown = true;
           throw new Error(UNKNOWN);
         }
-        this.code = made = newCode();
+        this.code = newCode();
+        this.source = "made";
+        isNew = true;
         this.auto = false;
         this.only = undefined;
       }
@@ -235,7 +259,10 @@ export class Call {
     this.asked = false;
     this.tellFailure();
     if (!this.wanted) throw new Error("The call was left before it was open.");
-    const about = made ? { made } : {};
+    // A new code is told once, and again only as long as its link is missing.
+    let source = this.codeSource();
+    if (source === "made" && !isNew && !this.isLinkLate) source = undefined;
+    const about = source === "made" ? { made: this.code } : source ? { fixed: source } : {};
     if (this.noLink) return { call: "", read: 0, why: this.noLink, ...about };
     if (this.away) throw new Error(AWAY);
     // A call that was already on its way goes on trying, however long the hub takes to start.
@@ -247,7 +274,7 @@ export class Call {
     if (this.inCall) return { call: this.id!, read: this.lastRead, ...about };
     this.slow = true;
     this.remember(true);
-    return made ? { call: "", read: 0, made } : undefined;
+    return source ? { call: "", read: 0, ...about } : undefined;
   }
 
   /** Once: after that, whoever asks again without a code gets a new call. */
@@ -312,7 +339,10 @@ export class Call {
       return undefined;
     });
     if (isSettled()) return;
-    if (code) return this.openNow(code);
+    if (code) {
+      this.source = "command";
+      return this.openNow(code);
+    }
     throw new Error("its code is not known any more");
   }
 
@@ -331,7 +361,7 @@ export class Call {
     if (!this.wanted) return {};
     const call = this.id;
     this.wanted = this.inCall = this.slow = false;
-    this.code = this.only = this.noLink = undefined;
+    this.code = this.source = this.only = this.noLink = undefined;
     this.remember(false);
     try {
       await this.hub.request({ type: "call.close", call }, 3000);
@@ -347,6 +377,27 @@ export class Call {
     if (!this.isOpen()) throw new Error("No call is open.");
     const answer = await this.hub.request({ type: "page.put-out", call: this.id });
     return answer.out === true;
+  }
+
+  /**
+   * The page that the hub serves on this computer. Nothing from an older hub, which refuses at once.
+   * Right after its start the page needs some seconds, and the link is given out only this once. The
+   * hub gives up after 10 s and then says why, so this waits a little longer.
+   */
+  async localPage(): Promise<LocalPage | undefined> {
+    this.isLinkLate = false;
+    try {
+      const { address, taken } = await this.hub.request({ type: "page.where" }, 12_000);
+      return { address, taken };
+    } catch (e) {
+      if (!(e instanceof HubError)) throw e;
+      // It may run later, and then the user should get the link after all.
+      if (e.code === "no-page") {
+        this.isLinkLate = true;
+        return { text: e.message };
+      }
+      if (isSlowness(e)) return { isLate: (this.isLinkLate = true) };
+    }
   }
 
   isOpen() {
@@ -601,7 +652,7 @@ export class Call {
       this.wanted = false;
       if (isOther(e)) {
         this.failure = new Error(`${OTHER}.`);
-        this.code = undefined;
+        this.code = this.source = undefined;
         this.remember(false, false); // the next start looks for the same call again
         return this.note(`The call could not be opened. ${OTHER}.`);
       }
@@ -634,7 +685,7 @@ export class Call {
     }
     if (f.type === "call.lost" && f.call === this.id) {
       this.wanted = this.inCall = false;
-      this.code = this.only = undefined;
+      this.code = this.source = this.only = undefined;
       this.note("Another session has taken over the call. The user no longer hears you.");
       // It may be this same session, resumed before this process has ended. Then its file is not ours.
       const last = readAll(sessionFile(this.log.id)).findLast((e) => e.ev === "call");

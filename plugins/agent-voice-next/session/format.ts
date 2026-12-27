@@ -191,6 +191,6 @@ export const quietLine = (read: number) =>
 export const noToolsLine = `[${LABEL}] Your tools for the call have ended, so you can't answer there, and Claude Code doesn't start them again by itself. Tell the user in the chat to type: /mcp reconnect all (before version 2.1.284: /mcp, then Reconnect). You can't do that yourself. Until then you don't hear what they say in the call; what is kept of it reaches you afterwards.`;
 
 export const restartLine = (id: string) =>
-  `[${LABEL}] A restart of this session is coming. Is a helper still working for you? Then cancel, or tell the user what gets lost. If you or the user don't want the restart: \`call-restart cancel ${id}\`. Don't answer a mere "okay" to the announcement aloud.`;
+  `[${LABEL}] A restart of this session is coming. Is a helper still working for you? Then cancel, or tell the user what gets lost. If you or the user don't want the restart, tell whoever announced it (${id}). Don't answer a mere "okay" to the announcement aloud.`;
 
 export const noteLine = (text: string) => `[${LABEL}] ${text}`.slice(0, MAX_LINE);

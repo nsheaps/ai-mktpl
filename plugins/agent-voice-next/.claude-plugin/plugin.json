@@ -23,7 +23,7 @@
     "page": {
       "type": "string",
       "title": "Address of the page",
-      "description": "Where you open the page for the call. With a new code, the session tells you this address. It begins with https://, or with http:// at 127.0.0.1 or localhost.",
+      "description": "Where you open the page for the call. When it opens a call, the session tells you this address. It begins with https://, or with http:// at 127.0.0.1 or localhost.",
       "default": ""
     }
   },

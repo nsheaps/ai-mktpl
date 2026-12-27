@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { answers, privateFolder, remove, serve } from "./child.ts";
-import { Unusable, type Voice } from "./engine.ts";
+import { answers, askHere, privateFolder, remove, serve } from "./child.ts";
+import { Missing, SETUP, Unusable, type Voice } from "./engine.ts";
 import { samples } from "./frames.ts";
 import { endInWords } from "./numbers.ts";
 import { to16k } from "./resample.ts";
@@ -10,8 +10,8 @@ import { to16k } from "./resample.ts";
 const START_MS = 30_000;
 /** Longer than this for a sentence, and another voice speaks. It normally takes under a second. */
 const PATIENCE_MS = 5_000;
-/** Loading the model can take long on a busy Mac. */
-const LIMIT_MS = 120_000;
+/** Loading the model can take long on a busy Mac. `cli.ts` waits this long, because no other voice steps in. */
+export const LIMIT_MS = 120_000;
 
 /**
  * Speech models in Ollama (MIT), https://docs.ollama.com/capabilities/speech. It runs a server of
@@ -54,7 +54,7 @@ export class Phonon implements Voice {
     let response: Response;
     let sound: ArrayBuffer;
     try {
-      response = await fetch(`${url}/v1/audio/speech`, {
+      response = await askHere(`${url}/v1/audio/speech`, {
         method: "POST",
         body: JSON.stringify({
           model: this.model,
@@ -69,7 +69,13 @@ export class Phonon implements Voice {
       if (this.server?.url === url) void this.close(); // the next try starts a new one
       throw new Error("Ollama does not answer.");
     }
-    if (response.status === 404) throw new Unusable(`Ollama has no model "${this.model}".`);
+    if (response.status === 404) {
+      if (this.server?.url === url) void this.close(); // what has changed since counts for the next try
+      // It says in JSON that a model is missing. An address that it doesn't know gets plain text.
+      // Not `Missing`: only a reply may start it again for this, not a look every few seconds.
+      if (Buffer.from(sound).toString().startsWith("{")) throw new Unusable(this.noModel);
+      throw new Unusable("Ollama is too old for the voice. It can speak from 0.40.9 on.");
+    }
     if (response.status === 400) throw new Unusable(`Ollama has no voice "${voice}".`);
     if (!response.ok) throw new Error("Ollama could not make the sound.");
     return to16k(samples(Buffer.from(sound)));
@@ -80,7 +86,7 @@ export class Phonon implements Voice {
     const server = this.server;
     if (!server || !this.answered) return;
     try {
-      await fetch(server.url, { signal: AbortSignal.timeout(this.patience) });
+      await askHere(server.url, { signal: AbortSignal.timeout(this.patience) });
     } catch {
       if (this.server === server) await this.close();
     }
@@ -106,27 +112,35 @@ export class Phonon implements Voice {
    * the port, and Ollama lets anybody delete models: then only the links are gone.
    */
   private view(to: string): string {
-    const from = process.env.OLLAMA_MODELS ?? join(homedir(), ".ollama", "models");
+    const from = process.env.OLLAMA_MODELS || join(homedir(), ".ollama", "models");
     const manifest = join("manifests", "registry.ollama.ai", "library", this.model, "latest");
     let text: string;
     try {
       text = readFileSync(join(from, manifest), "utf8");
     } catch {
-      throw new Unusable(`Ollama has no model "${this.model}".`);
+      throw new Missing(this.noModel);
     }
+    const files = [...text.matchAll(/"digest"\s*:\s*"sha256:([0-9a-f]{64})"/g)].map(
+      ([, digest]) => `sha256-${digest}`,
+    );
+    // Without one of them Ollama would be started for nothing.
+    if (!files.every((file) => existsSync(join(from, "blobs", file))))
+      throw new Missing(this.noModel);
     mkdirSync(dirname(join(to, manifest)), { recursive: true });
     writeFileSync(join(to, manifest), text);
     mkdirSync(join(to, "blobs"));
-    for (const [, digest] of text.matchAll(/"digest"\s*:\s*"sha256:([0-9a-f]{64})"/g)) {
-      const link = join(to, "blobs", `sha256-${digest}`);
-      if (!existsSync(link)) symlinkSync(join(from, "blobs", `sha256-${digest}`), link);
-    }
+    for (const file of new Set(files))
+      symlinkSync(join(from, "blobs", file), join(to, "blobs", file));
     return to;
+  }
+
+  private get noModel() {
+    return `Ollama has no model "${this.model}". ${SETUP}`;
   }
 
   private async launch(): Promise<string> {
     const program = Bun.which(this.program);
-    if (!program) throw new Unusable("Ollama is not installed.");
+    if (!program) throw new Missing(`Ollama is not installed. ${SETUP}`);
     const host = `127.0.0.1:${freePort()}`;
     const url = `http://${host}`;
     const folder = privateFolder();
@@ -152,7 +166,7 @@ export class Phonon implements Voice {
         remove(folder);
       },
     };
-    if (await answers(START_MS, () => fetch(url))) {
+    if (await answers(START_MS, () => askHere(url))) {
       this.answered = true;
       return url;
     }

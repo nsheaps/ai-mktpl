@@ -7,7 +7,7 @@ Spoken words to text and text to sound, on this Mac. One program for all session
 | Words | Parakeet Unified, in transcribe-cpp    | Whisper small.en, in `whisper-server`; Nemotron for Vietnamese |
 | Voice | Imogen, in the model phonon, in Ollama | A voice of the Mac, with `say`                                 |
 
-Sizes, licences and checksums are in [DEPENDENCIES.md](../DEPENDENCIES.md). Models are read where they are and never changed. Ollama and `whisper-server` run as children of this program and end with it.
+Sizes, licences and checksums are in [DEPENDENCIES.md](../DEPENDENCIES.md). Models are read where they are and never changed. Ollama and `whisper-server` run as children of this program and end with it. They are never asked through a proxy, even if one is set. By hand, the first sentence may take up to 2 minutes, because Ollama has to start; in a call it is 5 seconds, and then the reply stays text.
 
 **Speech never downloads anything.** Until the setup has brought what is missing, the page says what that is, and typing goes on. Speech finds packages, Parakeet and the voice without a restart.
 

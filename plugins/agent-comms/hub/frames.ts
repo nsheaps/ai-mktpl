@@ -13,6 +13,7 @@ export type ErrorCode =
   | "bad-frame"
   | "no-call"
   | "no-link"
+  | "no-page"
   | "other-call"
   | "busy"
   | "stale"

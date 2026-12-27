@@ -5,7 +5,7 @@ import { chmodSync, existsSync, readdirSync, rmSync } from "node:fs";
 import { createServer, type Server, type Socket } from "node:net";
 import { join } from "node:path";
 import { type Around, Call, leftOutOf, tasksOf, whoIs } from "./call";
-import { callId } from "./code";
+import { callId, clean } from "./code";
 import { prepare } from "./folder";
 import {
   encode,
@@ -26,6 +26,7 @@ import { LinesFile } from "./lines-file";
 import { lock } from "./lock";
 import { LISTEN_MS, listenMs } from "./listen";
 import { Log } from "./log";
+import { OwnPage } from "./own-page";
 import { type PartName, Parts } from "./parts";
 import { FINISHED_MS, PAGE_AWAY_MS } from "./rule";
 import { type Session, Sessions, type Watcher, type WatchRole } from "./sessions";
@@ -51,6 +52,7 @@ const ALLOWED: Record<Role, string[]> = {
     "call.close",
     "call.status",
     "page.put-out",
+    "page.where",
     "say",
     "session.state",
     "tasks.set",
@@ -99,14 +101,16 @@ interface PartState {
   text?: string;
 }
 
-/** Where a fault happened. Its text is left out, since it could contain words. */
-const placeOf = (error: unknown): string | undefined =>
-  error instanceof Error
-    ? error.stack
-        ?.split("\n")
-        .find((line) => line.includes("/hub/"))
-        ?.trim()
-    : undefined;
+/** Where a fault happened. Its text is left out, since it could contain words, and the folders before the hub's too. */
+export const placeOf = (error: unknown): string | undefined =>
+  error instanceof Error ? /.*(\/hub\/[^)\n]*)/.exec(framesOf(error))?.[1]?.trim() : undefined;
+
+/** The stack without the text of the error, which can have several lines. */
+const framesOf = ({ stack = "" }: Error): string =>
+  stack
+    .split("\n")
+    .filter((line) => /^\s+at .*:\d+\)?$/.test(line))
+    .join("\n");
 
 class Connection {
   /** What it said in `hello`. */
@@ -164,6 +168,8 @@ export interface Options {
   listenMinutes?: string;
   /** Command of the link, or nothing to run without one. */
   link?: string[];
+  /** Command of the page on this computer, or nothing to run without one. */
+  page?: string[];
   /** Called after the hub has ended by itself. */
   ended?: () => void;
 }
@@ -175,6 +181,7 @@ export class Hub {
   private readonly sessions: Sessions;
   private readonly sound = new Sound();
   private readonly parts: Parts;
+  private readonly ownPage?: OwnPage;
   private readonly calls = new Map<string, Call>();
   /** Codes are here and nowhere else. */
   private readonly codes = new Map<string, string>();
@@ -202,6 +209,7 @@ export class Hub {
     if (!lock(join(folder, "run", "hub.lock"))) return undefined;
     const hub = new Hub(options);
     await hub.listen();
+    hub.ownPage?.start();
     return hub;
   }
 
@@ -219,6 +227,8 @@ export class Hub {
       this.boot,
     );
     this.parts = new Parts(folder, this.now, this.log, () => this.showAll());
+    if (options.page)
+      this.ownPage = new OwnPage(options.page, this.log, (code) => this.hasCode(code));
     const { listenMinutes } = options;
     const listen = listenMinutes === undefined ? undefined : listenMs(listenMinutes);
     if (listenMinutes !== undefined && listen === undefined)
@@ -447,6 +457,9 @@ export class Hub {
         return connection.answer(frame, this.statusOf(this.callOf(session, frame)));
       case "page.put-out":
         return connection.answer(frame, { out: this.callOf(session, frame).putOut() });
+      case "page.where":
+        // Not waited for: the frames after it go on.
+        return void this.pageWhere(connection, frame);
       case "say": {
         const call = this.callOf(session, frame);
         const answer = call.say(frame);
@@ -476,6 +489,17 @@ export class Hub {
       case "part.start":
         return this.startPart(connection, frame);
     }
+  }
+
+  private async pageWhere(connection: Connection, frame: Frame): Promise<void> {
+    const at = (await this.ownPage?.where()) ?? { text: "This hub has no page of its own." };
+    if ("address" in at) connection.answer(frame, at);
+    else connection.refuse(frame, "no-page", at.text);
+  }
+
+  private hasCode(code: string): boolean {
+    const wanted = clean(code);
+    return wanted !== "" && [...this.codes.values()].some((one) => clean(one) === wanted);
   }
 
   private statusOf(call: Call): Frame {
@@ -811,6 +835,7 @@ export class Hub {
 
   private async endOnce(why: string): Promise<void> {
     this.log.write("hub.end", { why });
+    this.ownPage?.end();
     const partsEnded = this.parts.end();
     const closed = new Promise((resolve) => this.server?.close(resolve));
     for (const { socket } of this.connections) socket.destroy();

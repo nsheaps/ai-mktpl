@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join, basename } from "node:path";
-import { answers, privateFolder, remove, serve } from "./child.ts";
+import { answers, askHere, privateFolder, remove, serve } from "./child.ts";
 import { type Heard, Missing, type Recogniser, Unusable } from "./engine.ts";
 import { writeWav } from "./wav.ts";
 
@@ -33,7 +33,7 @@ export class Whisper implements Recogniser {
     form.set("temperature_inc", "0");
     let answer: { segments?: Segment[]; error?: unknown };
     try {
-      const response = await fetch("http://whisper/inference", {
+      const response = await askHere("http://whisper/inference", {
         method: "POST",
         body: form,
         unix: socket,
@@ -77,7 +77,7 @@ export class Whisper implements Recogniser {
         remove(folder);
       },
     };
-    if (await answers(START_MS, () => fetch("http://whisper/", { unix: socket }))) return socket;
+    if (await answers(START_MS, () => askHere("http://whisper/", { unix: socket }))) return socket;
     throw new Error("The speech recogniser did not start.");
   }
 }

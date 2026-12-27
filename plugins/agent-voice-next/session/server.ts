@@ -65,7 +65,13 @@ async function open(args: any) {
         ? `The new call isn't open yet. ${r.why} It is opened by itself as soon as that works; you are told then. If this session is restarted before that, the code has to be named again.`
         : "The background process is slow. The call is opened as soon as it answers; you are told then.",
   ];
-  if (r?.made) lines.push(`Its new code, for the user: ${r.made}`, pageLine(page));
+  if (r?.made) lines.push(`Its new code, for the user: ${r.made}`);
+  // Whoever is on the page already needs no address.
+  if ((r?.made || r?.fixed) && !call.here) {
+    // Asked anew each time: after the hub has started again, the port can be another one.
+    const local = page ? undefined : await call.localPage();
+    lines.push(pageLine(page, local, r));
+  }
   lines.push("Say nothing until the user speaks.");
   return [...lines, ...call.warnings()].join("\n");
 }

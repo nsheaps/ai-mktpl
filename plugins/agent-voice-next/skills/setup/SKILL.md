@@ -20,6 +20,7 @@ It only looks, and fetches nothing. If all is there, go on with step 4.
 - Only `link` is needed. `speech` and `model` are for hearing, `voice` is for spoken replies. Without them the call works with typed words, and replies come as text. Mention `whisper` only if the user asks for it.
 - The npm packages come from the registry that is set on this Mac. The model always comes from Hugging Face and the voice from Ollama, unless the user has the files already.
 - If something is missing that the script can't bring, such as Bun, Ollama or a newer Claude Code, give its line as it stands. Don't install it yourself.
+- If Bun is too old and can't be updated, a newer one can lie beside it. The user puts its whole path into the variable `AGENT_COMMS_BUN` in the environment that Claude Code is started from, and starts a new session.
 
 ## 3. Fetch, only after a clear yes
 
@@ -70,7 +71,7 @@ Use the tool `call_open` of the MCP server `agent-voice-call`, without a code. I
 Pass on, here in the chat, what the tool says about the page and the code, and add nothing of your own:
 
 - **One link with the code in it:** give it as it is. The page then comes from this Mac.
-- **Address and code apart:** give them apart, and never make one link of them. The page then comes from a server, which would see the code.
+- **Address and code apart:** give them apart, and never make one link of them. Either the page comes from a server, which would see the code, or the code is a fixed one, which would then stand in the chat, and that is kept on disk. A fixed code isn't shown: say which one the tool means, and don't look it up.
 - **No address:** say what the tool says about that. Don't make one up.
 
 ## 6. Explain the page

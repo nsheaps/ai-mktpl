@@ -4,8 +4,12 @@
 //
 //   load.ts link <folder of agent-comms> [folder with the packages]
 //   load.ts speech [folder with the packages]
+//   load.ts page <folder of agent-comms>        builds the call's page into a temporary folder and deletes it again
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { find, isUsable } from "../../speech/packages.ts";
+import { folder } from "../../speech/settings.ts";
 
 const [part, ...rest] = process.argv.slice(2);
 if (part === "link") {
@@ -13,6 +17,15 @@ if (part === "link") {
   const { LINK, usePackages } = await import(join(comms, "link/mac/packages.ts"));
   const why = await usePackages(LINK, place);
   if (why) throw new Error(why);
+} else if (part === "page") {
+  const from = join(rest[0]!, "page");
+  const out = mkdtempSync(join(tmpdir(), "agent-voice-page-"));
+  try {
+    const { packagesAt } = await import(join(from, "own.ts"));
+    await (await import(join(from, "build.ts"))).build({ out, packages: packagesAt(folder()) });
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
 } else {
   const [place] = rest;
   if (place && !(await isUsable(place))) throw new Error("Speech's packages can't be used.");

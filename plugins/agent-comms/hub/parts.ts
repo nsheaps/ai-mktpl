@@ -1,5 +1,5 @@
 // Starts link and speech, starts them again after a crash, and ends them with the hub.
-import { existsSync, openSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ownEnv } from "../session/env";
 import type { Log } from "./log";
@@ -27,6 +27,10 @@ const CANT_START = 78;
 const CANT_START_MS = 3000;
 /** While a call is open, it is tried again after so long: nobody opens one then who would bring that about. */
 const CANT_START_AGAIN_MS = 60_000;
+/** After so many crashes in a row the link counts as one that can't start: nobody can join, and somebody has to say so. */
+const MANY_CRASHES = 3;
+/** Whoever opens a call waits so long at most while a link that has just crashed is started again. */
+const CRASHING_MS = 6000;
 
 interface Part {
   command: string[];
@@ -71,6 +75,8 @@ export class Parts {
     if (known) {
       known.command = command;
       if (known.cantStart === undefined) return;
+      // Asking more often doesn't mend a crash. Missing packages may have come in this moment.
+      if (known.crashes >= MANY_CRASHES && this.now() < known.startAt) return;
       known.cantStart = undefined;
       known.startAt = this.now();
       return this.tick();
@@ -90,9 +96,14 @@ export class Parts {
     const part = this.parts.get(name);
     if (!part) return;
     part.connected = connected;
-    part.lostAt = connected ? undefined : this.now();
-    if (connected) part.killAt = undefined;
-    if (connected || part.child) return;
+    if (connected) {
+      part.killAt = part.lostAt = undefined;
+      return;
+    }
+    // One that this hub has started and that has ended: `onExit` has counted that, before its connection closed.
+    if (part.startedAt > 0 && !part.child) return;
+    part.lostAt = this.now();
+    if (part.child) return;
     // One of an earlier hub: this hub isn't told when it ends, so `tick` looks.
     if (this.isRunning(name)) part.startAt = this.now() + LOST_MS;
     else this.again(name, part);
@@ -111,8 +122,13 @@ export class Parts {
   /** Why this part can't start, if it says so soon. Doesn't wait for one that an earlier hub has started. */
   async whyNot(name: PartName): Promise<string | undefined> {
     const part = this.parts.get(name);
-    const last = Date.now() + CANT_START_MS;
-    while (part?.child && !part.connected && Date.now() < last) await Bun.sleep(20);
+    const began = Date.now();
+    const isOpen = ({ child, connected, cantStart, crashes }: Part) =>
+      !connected &&
+      cantStart === undefined &&
+      (child !== undefined || crashes > 0) &&
+      Date.now() - began < (crashes > 0 ? CRASHING_MS : CANT_START_MS);
+    while (part && isOpen(part)) await Bun.sleep(20);
     return part?.cantStart;
   }
 
@@ -157,8 +173,9 @@ export class Parts {
       this.log.write("part.left", { part: name, pid: this.old[name]?.pid });
       this.signal(name, "SIGKILL");
     }
+    let output: number | undefined;
     try {
-      const output = openSync(join(this.folder, "log", `${name}.out.log`), "w", 0o600);
+      output = openSync(join(this.folder, "log", `${name}.out.log`), "w", 0o600);
       const child = Bun.spawn([program as string, ...rest], {
         stdin: "ignore",
         stdout: output,
@@ -174,6 +191,7 @@ export class Parts {
           part.killAt = part.lostAt = undefined;
           if (this.isEnding) return;
           if (code !== CANT_START) return this.again(name, part);
+          part.crashes = 0;
           part.cantStart = this.lastLine(name);
           part.startAt = this.now() + CANT_START_AGAIN_MS;
           this.changed();
@@ -187,6 +205,8 @@ export class Parts {
     } catch (error) {
       this.log.write("part.failed", { part: name, code: (error as { code?: string }).code });
       this.again(name, part);
+    } finally {
+      if (output !== undefined) closeSync(output); // The part has its own by now.
     }
   }
 
@@ -205,6 +225,11 @@ export class Parts {
     part.crashes += 1;
     part.lostAt = undefined;
     this.log.write("part.again", { part: name, crashes: part.crashes });
+    if (name === "link" && part.crashes >= MANY_CRASHES) {
+      const output = join(this.folder, "log", `${name}.out.log`);
+      part.cantStart = `The part that connects to the page has crashed ${part.crashes} times in a row, so nobody can join. It is tried again at most once a minute. What it wrote last is in ${output}.`;
+      part.startAt = this.now() + CANT_START_AGAIN_MS;
+    }
     this.changed();
   }
 

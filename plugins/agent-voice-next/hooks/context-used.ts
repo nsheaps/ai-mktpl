@@ -32,7 +32,8 @@ export const register = (on: On) => {
         size: context.window,
         compactsAt: context.breakdown?.autoCompactThreshold,
       };
-      await $.process.run(["bun", "--no-install", `${$.plugin.root}/session/hook.ts`], {
+      const session = `${$.plugin.root}/session`;
+      await $.process.run(["/bin/sh", `${session}/bun.sh`, `${session}/hook.ts`], {
         stdin: JSON.stringify(about),
         timeoutMs: 5000,
       });

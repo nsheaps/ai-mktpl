@@ -1,4 +1,4 @@
-import type { Recogniser, Voice } from "./engine.ts";
+import { Missing, type Recogniser, Unusable, type Voice } from "./engine.ts";
 import { RecogniserWithFallback, Voices } from "./fallback.ts";
 import { audio, BadFrame, type Frame, FRAME_MS, type Send, text } from "./frames.ts";
 import { Listener } from "./listener.ts";
@@ -21,7 +21,13 @@ export type Engines = {
   both?: WithVietnamese;
 };
 
-export function engines(settings: Settings, status: Status, note: Note = () => {}): Engines {
+/** `patience`: how long a sentence may take before the voice counts as failed, if not as in a call. */
+export function engines(
+  settings: Settings,
+  status: Status,
+  note: Note = () => {},
+  patience?: number,
+): Engines {
   const { engine, fallback, models, language, macVoices } = settings;
   const told = { why: "" };
   let simpler = false;
@@ -52,7 +58,10 @@ export function engines(settings: Settings, status: Status, note: Note = () => {
   return {
     recogniser: engine === "whisper" ? whisper : fallback === "whisper" ? withWhisper() : usual,
     voice: new Voices(
-      { phonon: new Phonon(), mac: macVoices ? new MacVoice() : noMacVoice },
+      {
+        phonon: new Phonon("phonon", "ollama", patience),
+        mac: macVoices ? new MacVoice() : noMacVoice,
+      },
       spare,
       (state, why = "", voice) => {
         if (voice) status.use({ voice });
@@ -74,6 +83,9 @@ export class Service {
   readonly speaker: Speaker;
   private readonly timer: ReturnType<typeof setInterval>;
   private warming = false;
+  private warmed = false;
+  private closed = false;
+  private again?: ReturnType<typeof setTimeout>;
   private sentAt: number;
   private soundAt = 0;
 
@@ -149,18 +161,30 @@ export class Service {
     if (this.warming) return;
     this.warming = true;
     try {
-      const voice = this.settings.voices.default ?? this.settings.spare;
-      await Promise.all([
-        this.engines.recogniser.recognise(new Int16Array(16_000)),
-        // The voice tells its own state, and is tried again with the next reply.
-        this.engines.voice.speak("Hello.", voice, new AbortController().signal).catch(() => {}),
-      ]);
+      // Only once, however often hearing is tried.
+      const voice = this.warmed ? undefined : this.warmVoice();
+      this.warmed = true;
+      await Promise.all([this.engines.recogniser.recognise(new Int16Array(16_000)), voice]);
       this.canHear();
     } catch (error) {
       this.status.down("hearing", (error as Error).message);
       setTimeout(() => void this.warm(), 10_000).unref();
     } finally {
       this.warming = false;
+    }
+  }
+
+  /** The voice tells its own state. If it only needs time or what the setup brings, it is tried again. */
+  private async warmVoice(tries = 6) {
+    const voice = this.settings.voices.default ?? this.settings.spare;
+    try {
+      await this.engines.voice.speak("Hello.", voice, new AbortController().signal);
+    } catch (error) {
+      const missing = error instanceof Missing;
+      if (this.closed || (!missing && (error instanceof Unusable || tries === 0))) return;
+      const next = missing ? tries : tries - 1;
+      this.again = setTimeout(() => void this.warmVoice(next), 10_000);
+      this.again.unref();
     }
   }
 
@@ -175,6 +199,8 @@ export class Service {
 
   async close() {
     clearInterval(this.timer);
+    this.closed = true;
+    clearTimeout(this.again);
     this.reset();
     await Promise.all([this.engines.recogniser.close(), this.engines.voice.close()]);
   }

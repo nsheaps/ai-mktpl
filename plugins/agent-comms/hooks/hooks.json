@@ -5,12 +5,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v bun >/dev/null || exit 0; exec bun --no-install \"${CLAUDE_PLUGIN_ROOT}/hub/register.ts\"",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/hub/register.ts\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "command -v bun >/dev/null || exit 0; exec bun --no-install \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
             "timeout": 5
           }
         ]
@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v bun >/dev/null || exit 0; exec bun --no-install \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
             "timeout": 5
           }
         ]
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v bun >/dev/null || exit 0; exec bun --no-install \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
             "timeout": 5
           }
         ]
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v bun >/dev/null || exit 0; exec bun --no-install \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
             "timeout": 5
           }
         ]
