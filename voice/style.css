@@ -2143,6 +2143,7 @@ button.ds-presence:focus-visible {
   --green: #15803d;
   --amber: #a15c00;
   --amber-ring: #d97706;
+  --code: #9d174d;   --code-line: #6f7a76;
   --ring-rest: #c5cecb;
   --person: 0.45 0.12;
   --pill: 0.95 0.03;
@@ -2169,7 +2170,8 @@ button.ds-presence:focus-visible {
     --green: #4ade80;
     --amber: #fbbf24;
     --amber-ring: #fbbf24;
-    --ring-rest: #35413d;
+    --code: #f472b6;
+    --code-line: #778480;     --ring-rest: #35413d;
     --person: 0.8 0.1;
     --pill: 0.3 0.04;
   }
@@ -2623,9 +2625,6 @@ main {
   max-width: 100%;
   margin: 0.2rem 0;
 }
-.mine .picture-in-chat {
-  margin-left: auto;
-}
 .picture-in-chat p {
   margin: 0;
 }
@@ -2945,33 +2944,61 @@ summary {
   border-radius: var(--round);
   background: oklch(var(--person) var(--hue) / 0.09);
 }
-.entry .text:not(.markdown)::after,
-.entry .markdown p:last-child:not(blockquote *, .markdown :not(:last-child) *)::after,
-.entry .markdown:not(:has(p:last-child:not(blockquote *, .markdown :not(:last-child) *)))::after {
+.entry .text::before,
+.entry .text > p:first-child::before,
+.entry:not(.mine) .text > :is(ul, ol):first-child > li:first-child > p:first-child::before {
   content: var(--stamp);
-  display: inline-block;
+  float: right;
   visibility: hidden;
-  margin-left: 0.75rem;
-  font-size: 0.8125rem;
+  margin: 0.2rem 0 -0.2rem 0.75rem;   font-size: 0.8125rem;
   font-style: normal;
+  font-weight: normal;
   font-variant-numeric: tabular-nums;
 }
-.entry .markdown:not(:has(p:last-child:not(blockquote *, .markdown :not(:last-child) *)))::after {
-  display: block;
+.entry .text:has(> p:first-child)::before,
+.entry:not(.mine) .text:has(> :is(ul, ol):first-child > li:first-child > p:first-child)::before {
+  content: none;
+}
+.entry.mine .text::before,
+.entry.mine .text > p:first-child::before {
+  float: left;
+  margin: 0.2rem 0.75rem -0.2rem 0;
+}
+.entry .text :is(pre, .table, .picture-in-chat) {
+  clear: both;
+}
+.entry .text:has(> :is(pre, .table, .picture-in-chat):first-child)::before,
+.entry .text:has(> :is(ul, ol):first-child > li:first-child > pre:first-child)::before {
+  margin-bottom: 0.4rem; }
+.entry .markdown > blockquote:first-child,
+.entry.mine .markdown > :is(ul, ol):first-child {
+  display: flow-root;
+}
+.entry .text:has(> blockquote:first-child)::before,
+.entry.mine .text:has(> :is(ul, ol):first-child)::before {
+  margin-bottom: 0; }
+.markdown > blockquote:first-child > p:first-child {
+  margin-top: 0;
+}
+.markdown > blockquote:first-child > p:last-of-type {
+  margin-bottom: 0;
 }
 .when {
   grid-area: text;
-  align-self: end;
+  align-self: start;
   justify-self: end;
   position: relative;
   min-height: 0;
-  margin: 0 0.65rem 0.365rem;   padding: 0;
+  margin: 0.5rem 0.65rem 0;   padding: 0;
   border: 0;
   background: none;
   color: var(--on-tint);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   -webkit-user-select: none;   user-select: none;
+}
+.mine > .when {
+  justify-self: start;
 }
 .when:hover {
   text-decoration: underline;
@@ -3034,11 +3061,8 @@ summary {
   color: var(--quiet);
   font-size: 0.875rem;
 }
-.mine .text {
-  text-align: right;
-}
-.mine .text :is(ul, ol, pre, table, blockquote) {
-  text-align: left;
+.mine :is(.text, .text p) {
+  unicode-bidi: plaintext;
 }
 .words .text,
 .live .text {
@@ -3062,7 +3086,7 @@ summary {
   color: var(--quiet);
 }
 .entry .unclear {
-  font-size: 0.875rem;
+  line-height: 1.45rem;   font-size: 0.875rem;
   font-style: italic;
 }
 .spoken {
@@ -3197,6 +3221,14 @@ summary {
 }
 .markdown code {
   font-size: 0.9em;
+}
+.markdown :not(pre) > code {
+  padding-inline: 0.25em;
+  border: 1px solid var(--code-line);
+  border-radius: 0.25rem;
+  color: var(--code);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 table {
   border-collapse: collapse;
