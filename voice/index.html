@@ -9,19 +9,19 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="page-version" content="1.1.8" />
+    <meta name="page-version" content="1.1.9" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss: ws://127.0.0.1:* ws://localhost:*; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'"
     />
     <title>Voice call</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=1.1.8" />
-    <script type="module" src="app.js?v=1.1.8"></script>
+    <link rel="stylesheet" href="style.css?v=1.1.9" />
+    <script type="module" src="app.js?v=1.1.9"></script>
   </head>
   <body>
     <header>
-      <div class="about">v<span id="version">1.1.8</span> </div>
+      <div class="about">v<span id="version">1.1.9</span> </div>
       <p id="status" role="status"></p>
       <p id="now" aria-hidden="true"></p>
       <p id="here"></p>
@@ -322,7 +322,9 @@
         <p id="task-state"></p>
         <div id="task-text" class="markdown"></div>
         <div id="task-needs"></div>
+        <section id="task-notes" aria-label="Comments" hidden></section>
         <div id="task-comment"><p class="sent" role="status"></p></div>
+        <details id="task-earlier" hidden></details>
       </div>
       <button class="close" type="button" aria-label="Close">×</button>
     </dialog>

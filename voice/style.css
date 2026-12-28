@@ -313,8 +313,7 @@ main {
 .at-the-edge {
   position: sticky;
   bottom: 0;
-  z-index: 1;
-  height: 0;
+  z-index: 3;   height: 0;
 }
 #latest {
   position: absolute;
@@ -886,6 +885,16 @@ summary {
 .entry.first {
   margin-top: 10px;
 }
+.came {
+  margin: 0.5rem 0;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  text-align: center;
+  text-wrap: balance; }
+.came time {
+  margin-left: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
 .day + .entry {
   margin-top: 0;
 }
@@ -994,6 +1003,9 @@ summary {
   .when.has-link:focus::after {
     content: attr(data-exact) "\A Tap again to copy a link";
   }
+    .when[data-copied]:focus::after {
+    content: none;
+  }
   .when::before {
     content: "";
     position: absolute;
@@ -1032,7 +1044,7 @@ summary {
   color: var(--quiet);
   font-size: 1.0625rem;
 }
-#transcript:has(#entries:empty):has(#live:empty) #nothing-said {
+#transcript:not(:has(#entries .entry)):has(#live:empty) #nothing-said {
   display: block;
 }
 .live .text,
@@ -1425,6 +1437,31 @@ legend {
 }
 .choice button {
   min-width: 4.5rem;
+}
+#task-notes h3 {
+  margin: 1rem 0 0.4rem;
+  font-size: 1rem;
+}
+#task-earlier {
+  margin-top: 1rem;
+}
+#task-earlier h4 {
+  margin: 0.6rem 0 0.2rem;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+:is(#task-notes, #task-earlier) article {
+  margin-bottom: 0.8rem;
+  overflow-wrap: anywhere;
+}
+:is(#task-notes, #task-earlier) article > p,
+:is(#task-notes, #task-earlier) blockquote {
+  margin: 0.2rem 0;
+}
+:is(#task-notes, #task-earlier) .by,
+:is(#task-notes, #task-earlier) blockquote {
+  color: var(--quiet);
+  font-size: 0.875rem;
 }
 .sent {
   min-height: 1.4em;
