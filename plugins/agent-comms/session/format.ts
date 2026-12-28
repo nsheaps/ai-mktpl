@@ -66,7 +66,13 @@ export function messageLines(f: Frame): string[] {
   const from = safeId(f.from?.id);
   const tag = `[${LABEL} ${id}]`;
   // Other kinds may come later. What this version doesn't know is never guessed.
-  const origin = f.from?.kind === "agent" ? "another session" : "unknown origin";
+  const computer = f.from?.computer;
+  const origin =
+    f.from?.kind !== "agent"
+      ? "unknown origin"
+      : computer === undefined
+        ? "another session"
+        : `a session on ANOTHER COMPUTER (${shortName(computer, 40)})`;
   const about = f.answers === undefined ? "" : ` It answers ${safeId(f.answers)}.`;
   const again = f.repeated ? REPEATED : "";
   const lines = [
@@ -90,5 +96,15 @@ export function expiredLine(f: Frame): string {
   const to = f.name === undefined ? safeId(f.to) : `${shortName(f.name)} (${safeId(f.to)})`;
   return `[${LABEL} ${id}] Your message ${id} to ${to} was not read within a day and is deleted. Send it again only if it still matters.${f.repeated ? REPEATED : ""}`;
 }
+
+/** Refused by the other computer after the answer to `comms_send`. */
+export function refusedLine(f: Frame): string {
+  const id = safeId(f.message);
+  return `[${LABEL} ${id}] Your message ${id} to ${safeId(f.to)} ${f.unsure ? "may or may not have arrived" : "was NOT delivered"} on the other computer: the background process says ${shortName(f.text || "nothing", 150)}. It is not sent again.`;
+}
+
+/** After the connection has ended for good. The next one can be with a different computer. */
+export const PARTED =
+  "The connection to the user's other computer has ended, so nobody there can see or reach this session any more. If the user connects a computer again and wants this session to be reached from there, join again with comms_other_computer. Nothing to do until then.";
 
 export const noteLine = (text: string) => `[${LABEL}] ${text}`.slice(0, MAX_LINE);

@@ -15,6 +15,10 @@ export const MODULES = [
   "@noble/hashes/utils.js",
 ];
 
+let used: string | undefined;
+/** Loads something that a call doesn't need, so that it can't stop one. After `usePackages`. */
+export const fromPackages = (name: string) => import(Bun.resolveSync(name, used ?? LINK));
+
 /** The link's own folder, with `package.json` and `bun.lock`. */
 export const LINK = join(import.meta.dir, "..");
 /** What the user has to do if packages are missing. */
@@ -51,6 +55,7 @@ export async function usePackages(
   // What to do comes first: the hub cuts a very long line at its end.
   if (lacks.length > 0)
     return `${todo} The link's packages are missing ${where}: ${lacks.join(", ")}.`;
+  used = place;
   const loaded = new Map<string, Record<string, unknown>>();
   for (const name of MODULES)
     try {

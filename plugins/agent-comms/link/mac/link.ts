@@ -17,6 +17,8 @@ import { OffersLog } from "./offers-log";
 export interface MacLinkOptions {
   brokers?: string[];
   stun?: string[];
+  /** In place of the keys for a call. */
+  keys?: (code: string) => Promise<Keys>;
   timing?: Partial<Timing & { gatherMs: number; openMs: number; echoMs: number }>;
   events: {
     open: (page: string) => void;
@@ -80,7 +82,7 @@ export class MacLink {
     this.stop();
     this.code = code;
     const run = this.run;
-    const keys = await keysFromCode(code);
+    const keys = await (this.options.keys ?? keysFromCode)(code);
     if (run !== this.run) return;
     this.keys = keys;
     this.meeting = openMeeting({
