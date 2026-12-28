@@ -9,22 +9,20 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="page-version" content="1.1.11" />
+    <meta name="page-version" content="1.1.12" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss: ws://127.0.0.1:* ws://localhost:*; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'"
     />
     <title>Voice call</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=1.1.11" />
-    <script type="module" src="app.js?v=1.1.11"></script>
+    <link rel="stylesheet" href="style.css?v=1.1.12" />
+    <script type="module" src="app.js?v=1.1.12"></script>
   </head>
   <body>
     <header>
-      <div class="about">v<span id="version">1.1.11</span> </div>
+      <div class="about"></div>
       <p id="status" role="status"></p>
-      <p id="now" aria-hidden="true"></p>
-      <p id="here"></p>
       <p id="now-said" class="only-said" role="status"></p>
       <div class="menu">
         <button
@@ -49,6 +47,7 @@
             <span id="chat-name">Chat only</span>
             <span id="chat-hint" class="hint" aria-hidden="true">No sound, microphone off</span>
           </button>
+          <p id="version-line" role="none">Version <span id="version">1.1.12</span></p>
         </div>
       </div>
     </header>
@@ -188,7 +187,9 @@
             <ul id="people" class="ds-pill" aria-label="In the call">
               <li id="me" class="ds-person ds-person--me">
                 <button class="dot ds-presence" type="button"></button>
-                <span class="name ds-person-name"></span>
+                <span class="name ds-person-name"
+                  ><span class="called"></span><span id="now"></span
+                ></span>
                 <span class="doing ds-person-state"></span>
               </li>
             </ul>

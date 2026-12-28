@@ -2135,8 +2135,7 @@ button.ds-presence:focus-visible {
 :root {
   --back: #f3f5f4;
   --box: #ffffff;   --panel: rgb(23 33 30 / 0.07);   --text: #111827;
-  --quiet: #5f6673;
-  --on-tint: #333c4b;   --line: #b9c4c0;
+  --quiet: #5c6370;   --on-tint: #333c4b;   --line: #b9c4c0;
   --accent: #1d4ed8;
   --on-accent: #ffffff;
   --danger: #c81e1e;
@@ -2145,8 +2144,12 @@ button.ds-presence:focus-visible {
   --amber-ring: #d97706;
   --code: #9d174d;   --code-line: #6f7a76;
   --ring-rest: #c5cecb;
-  --person: 0.45 0.12;
-  --pill: 0.95 0.03;
+    --person-1: #858ae9;
+  --person-2: #6d177e;
+  --person-3: #c96598;
+  --person-4: #383838;
+  --person-5: #8133d6;
+  --person-6: #0c665a;
   --gap: 0.75rem;
   --round: 0.5rem;
   color-scheme: light dark;
@@ -2172,8 +2175,12 @@ button.ds-presence:focus-visible {
     --amber-ring: #fbbf24;
     --code: #f472b6;
     --code-line: #778480;     --ring-rest: #35413d;
-    --person: 0.8 0.1;
-    --pill: 0.3 0.04;
+    --person-1: #777bc4;
+    --person-2: #e1aaed;
+    --person-3: #af4d80;
+    --person-4: #a1a1a1;
+    --person-5: #9032f2;
+    --person-6: #87fae4;
   }
 }
 * {
@@ -2197,46 +2204,35 @@ body {
 }
 header {
   display: grid;
-    grid-template-columns: minmax(2.75rem, 1fr) minmax(0, auto) minmax(2.75rem, 1fr);
+      grid-template-columns: minmax(min(2.75rem, 14vw), 1fr) minmax(0, auto) minmax(
+      min(2.75rem, 14vw),
+      1fr
+    );
     grid-template-rows: 2.5rem;
   align-items: center;
   position: relative;
   z-index: 1;
-  gap: var(--gap);
-  padding: 0.25rem max(var(--gap), env(safe-area-inset-right)) 0.25rem
-    max(var(--gap), env(safe-area-inset-left));
+  gap: min(var(--gap), 4vw);
+  padding: 0.25rem max(min(var(--gap), 4vw), env(safe-area-inset-right)) 0.25rem
+    max(min(var(--gap), 4vw), env(safe-area-inset-left));
+}
+header:not(:has(#menu-button, .about > strong)):has(> #status.only-said) {
+  grid-template-rows: 0;
+  padding-block: 0;
+}
+header > .about {
+  grid-area: 1 / 1;
+}
+header > .menu {
+  grid-area: 1 / 3;
 }
 .about {
   white-space: nowrap;
   color: var(--quiet);
-  font-size: 0.75rem;
-}
-#now {
-  grid-area: 1 / 2;
-  margin: 0;
-  text-align: center;
-  font-weight: 600;
+  font-size: min(0.75rem, 4vw);
 }
 #now-said {
   grid-area: 1 / 1;
-}
-#here {
-  grid-area: 1 / 2;
-  align-self: end;
-  min-width: 0;
-  margin: 0;
-  text-align: center;
-  font-size: 0.75rem;
-  line-height: 1.25;
-}
-header:has(> #here:not([hidden])) > :is(#now, #status) {
-  align-self: start;
-  min-height: 0;
-  line-height: 1.25;
-}
-header:has(> #here:not([hidden])) > #status {
-  font-weight: 600;
-  font-size: 1rem;
 }
 #status {
   grid-area: 1 / 2;
@@ -2322,7 +2318,7 @@ textarea {
   position: relative;
 }
 header #menu-button {
-  min-width: 2.75rem;
+  min-width: min(2.75rem, 14vw);
   border: 0;
   background: none;
   font-size: 1.3rem;
@@ -2692,6 +2688,24 @@ main {
   line-height: 1.25;
   color: var(--quiet);
 }
+#people .name:not(.ds-bubble) > :not(.called) {
+  display: none;
+}
+#people .ds-bubble > :is(.model, #now) {
+  display: block;
+  color: inherit;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+#people .ds-bubble > :is([hidden], :empty) {
+  display: none;
+}
+#version-line {
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  color: var(--quiet);
+  font-size: 0.75rem;
+}
 .model > :is(.which, .context) {
   display: inline-block; }
 #notes {
@@ -2913,16 +2927,39 @@ summary {
 .entry.mine > * {
   justify-self: end;
 }
+.ds-person,
+.entry,
+.profile {
+  --ball: var(--person);
+}
+.again {
+  --ball: radial-gradient(circle, transparent 32%, var(--person) 36%);
+}
+.half {
+  --ball: linear-gradient(90deg, var(--person) 50%, transparent 0);
+}
+.half :is(.ds-presence-dot, .profile-circle),
+.half > .who::before {
+  box-shadow: inset 0 0 0 1px var(--person);
+}
 .who {
   grid-area: who;
   margin-bottom: 4px;
   padding: 0 0.55rem;
-  border: 1px solid oklch(var(--person) var(--hue));
+  border: 1px solid var(--person);
   border-radius: 1rem;
-  background: oklch(var(--pill) var(--hue));
-  color: oklch(var(--person) var(--hue));
+  background: color-mix(in srgb, var(--person) 14%, transparent);
   font-size: 0.875rem;
   font-weight: 600;
+}
+.who::before {
+  content: "";
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--ball);
 }
 .only-said,
 #status.only-said {
@@ -2942,7 +2979,7 @@ summary {
   min-width: 0;
   padding: 0.3rem 0.65rem;
   border-radius: var(--round);
-  background: oklch(var(--person) var(--hue) / 0.09);
+  background: color-mix(in srgb, var(--person) 9%, transparent);
 }
 .entry .text::before,
 .entry .text > p:first-child::before,
@@ -3051,11 +3088,6 @@ summary {
 .linked > .text {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
-}
-@media (min-width: 1100px) {
-  .entry :is(.text, .spoken) {
-    max-width: 62ch;
-  }
 }
 .note {
   color: var(--quiet);
@@ -3383,7 +3415,7 @@ dialog > .close {
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  background: oklch(var(--person) var(--hue));
+  background: var(--ball);
 }
 .profile :is(h3, p) {
   margin: 0;
@@ -3505,6 +3537,7 @@ legend {
   margin: 1rem 0 0.4rem;
   font-size: 1rem;
 }
+#task-comment,
 #task-earlier {
   margin-top: 1rem;
 }
@@ -3660,8 +3693,7 @@ legend {
     position: relative;
     z-index: 1;         padding-inline: 8px;
   }
-  #mode-name,
-  #people .model {
+  #mode-name {
     display: none;
   }
   #bar #menu {
@@ -3725,30 +3757,26 @@ legend {
   .ds-person:not([data-ds-bubble="hidden"]):has(> .ds-presence:focus-visible) > .ds-bubble {
     display: block;
   }
+    @media (hover: hover) {
+    .ds-person > .ds-presence:hover {
+      box-shadow: 0 0 0 4px var(--ds-color-round-hover);
+    }
+  }
     .ds-presence-dot {
     width: 24%;
-    background: oklch(var(--person) var(--hue));
-  }
+    background: var(--ball);
+    scale: calc(
+      1 + 3.1 * var(--ds-voice-level)
+    );   }
   .ds-presence:is([data-state="joining"], [data-state="waiting"]) .ds-presence-dot {
     display: block;
   }
-    .again .ds-presence-dot {
-    background: radial-gradient(
-      circle,
-      var(--ds-color-bg) 32%,
-      oklch(var(--person) var(--hue)) 36%
-    );
-  }
-  .half .ds-presence-dot {
-    background: linear-gradient(90deg, oklch(var(--person) var(--hue)) 50%, transparent 0);
-    box-shadow: inset 0 0 0 1px oklch(var(--person) var(--hue));
-  }
     #people.tight .ds-presence-dot {
     width: 44%;
-    scale: calc(1 + 0.9 * var(--ds-voice-level));
+    scale: calc(1 + 1.25 * var(--ds-voice-level));
   }
     .ds-person:not(.ds-person--me) .ds-presence[data-state="muted"] > .ds-icon {
-    color: oklch(var(--person) var(--hue));
+    color: var(--person);
   }
     .ds-presence.working {
     border-color: transparent;
@@ -3869,11 +3897,12 @@ legend {
 }
 
 @media (height <= 30rem) and (width > 30rem) {
-  header {
-    grid-template-rows: 2.25rem;
+    header {
+    grid-template-rows: min(2.25rem, 12vh);
   }
-  #here {
-    display: none;
+  header #menu-button {
+    min-height: min(2.75rem, 12vh);
+    padding-block: 0;
   }
   #controls {
     grid-column: 1 / -1;
@@ -4033,23 +4062,12 @@ legend {
   #people .doing {
     grid-area: 2 / 2;
   }
-  #people .model {
-    display: none;
-  }
-    #people:not(.three) .model:not([hidden]) {
-    display: block;
-    grid-area: 3 / 1 / span 2 / span 2;
-    align-self: start;
-    overflow: clip;
-    font-size: min(0.68rem, 3.4vw);
-    line-height: 0.84rem;
-  }
-  #people:not(.three) li:has(> .model:not([hidden])) {
-    grid-row: span 4;
-  }
   #bar > button {
+    align-self: end;
     min-width: 0;
+    height: 100%;
     min-height: 4rem;
+    max-height: 5.1rem;
     padding: 0.1rem;
   }
   #hang-up {
@@ -4080,6 +4098,9 @@ legend {
   }
     #people.crowd {
     --dot: 0.75rem;
+    max-height: max(5.1rem, 42vh);
+    margin-left: -3px;
+    padding-left: 3px;     overflow: hidden auto;
   }
   #people.crowd li {
     position: relative;
