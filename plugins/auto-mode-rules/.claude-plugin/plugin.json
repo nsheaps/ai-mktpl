@@ -1,0 +1,10 @@
+{
+  "name": "auto-mode-rules",
+  "version": "0.1.0",
+  "description": "Propose changes to the auto mode rules from a session; the user reviews and applies them at a real terminal, with a backup and undo. Only the autoMode key is ever written.",
+  "author": {
+    "name": "Nathan Heaps"
+  },
+  "keywords": ["auto-mode", "settings", "permissions"],
+  "license": "SEE LICENSE IN LICENSE"
+}
