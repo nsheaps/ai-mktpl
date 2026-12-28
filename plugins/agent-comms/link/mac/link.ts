@@ -1,7 +1,7 @@
 // The Mac half of the link: waits at the meeting point for pages that have the code.
 import ndc, { type DataChannel, type DescriptionType, type PeerConnection } from "node-datachannel";
 import { Channel, type Frame, LOW, TIMING, type Timing } from "../common/channel";
-import { type Keys, keysFromCode } from "../common/keys";
+import { cleanCode, type Keys, keysFromCode } from "../common/keys";
 import { kinds } from "../common/kinds";
 import {
   DEFAULT_BROKERS,
@@ -76,9 +76,9 @@ export class MacLink {
     };
   }
 
-  /** The same code again changes nothing, so a restart of the hub keeps the pages. */
+  /** The same code again, however it is written, changes nothing: a restart of the hub keeps the pages. */
   async listen(code: string): Promise<void> {
-    if (code === this.code) return;
+    if (this.code !== null && cleanCode(code) === cleanCode(this.code)) return;
     this.stop();
     this.code = code;
     const run = this.run;

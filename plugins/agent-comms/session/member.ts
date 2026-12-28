@@ -95,7 +95,8 @@ export class Member {
       session: () => {
         const info = client === this.next ? this.log.info() : this.log.hello();
         id = info.id;
-        return info;
+        // agent-voice connects for the same session, and does nothing with news about messages.
+        return { ...info, messages: true };
       },
       onFrame: (f) => this.take(f),
       onReady: () => {

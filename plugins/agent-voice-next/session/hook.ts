@@ -5,7 +5,15 @@
  */
 import { claudePid } from "./claude-pid.ts";
 import { CONTEXT } from "./format.ts";
-import { append, otherWithCode, processFile, readAll, sessionFile, type Ev } from "./store.ts";
+import {
+  append,
+  callToResume,
+  otherWithCode,
+  processFile,
+  readAll,
+  sessionFile,
+  type Ev,
+} from "./store.ts";
 import { fromTaskTool } from "./tasks.ts";
 
 export function eventOf(input: any): Ev | undefined {
@@ -45,7 +53,7 @@ function hasCall(session: string, claude: number): boolean {
   const here = last(processFile(claude));
   // `away`: it waits, because the call belongs to a session that is being restarted.
   if (here) return here.open === true && !here.away;
-  if (last(sessionFile(session))?.open) return true;
+  if (callToResume(session)) return true;
   return !!process.env.AGENT_VOICE_CODE?.trim() && !otherWithCode(claude, session);
 }
 

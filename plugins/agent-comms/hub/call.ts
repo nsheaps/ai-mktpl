@@ -75,6 +75,8 @@ const TALKING_MS = 4000;
 const PERSON = "p-1";
 /** Words that are older than this when the page joins are late, whatever has happened since. */
 const LATE_MS = 60_000;
+/** So long words and notes wait for the session. */
+export const KEEP_WAITING_MS = 7 * 24 * 60 * 60 * 1000;
 const TASK_STATES = ["done", "doing", "next", "hold", "blocked", "paused"];
 
 export interface Page {
@@ -246,9 +248,12 @@ export class Call {
         // Such as a full disk. Then it counts from the next start, but the call can be opened.
       }
     const old = !this.history.isNew;
-    const unheard = this.history.recover();
+    // A call that nobody has used for so long is there again, but what waited in it isn't news any more.
+    const before = around.now() - KEEP_WAITING_MS;
+    const unheard = this.history.recover(before);
     // Before anything is handed over: `deliver` asks it.
     this.restart = new Restart(this.siteOfRestart(), this.history.state.restart);
+    this.history.expire(before);
     for (const entry of this.history.notQueued) this.queueWords(entry, false, {}, []);
     // Whoever was speaking when the hub ended may still be at it.
     const kept = this.history.outbox
@@ -1085,7 +1090,7 @@ export class Call {
         else {
           const echo = frame.why === "echo" ? optionalText(frame, "text")?.trim() : undefined;
           if (echo && through > stream.done)
-            this.history.addEcho(echo.slice(0, MOST_ECHO_CHARACTERS));
+            this.history.addEcho(echo.slice(0, MOST_ECHO_CHARACTERS), this.around.now());
           else if (frame.maybe !== undefined && through > stream.done) {
             const perhaps = optionalText(frame, "perhaps")?.trim();
             // In a quiet night it is a noise.
@@ -1632,8 +1637,8 @@ export class Call {
     this.show();
   }
 
-  expire(before: number): void {
-    this.history.outbox.expire(before);
+  expire(): void {
+    this.history.expire(this.around.now() - KEEP_WAITING_MS);
     this.note();
   }
 }

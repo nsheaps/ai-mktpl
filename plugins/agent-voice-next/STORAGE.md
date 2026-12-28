@@ -19,6 +19,8 @@ The data folder is `~/.agent-comms` or `AGENT_COMMS_DIR`, readable only for your
 
 ## Task lists
 
-**At every start of a session, agent-voice deletes its own files of sessions whose file hasn't changed for seven days.** That goes for all sessions with the same data folder. Such a file holds the plugin's copy of the task list that the page shows, and whether the session was in a call.
+**These files have no end: agent-voice never deletes them because of their age.** Each holds the plugin's copy of the task list that the page shows, and whether the session was in a call. To remove one, delete the file while its session isn't running.
 
-**Claude Code's own tasks and conversations aren't touched.** A session that comes back later still has them; only the page no longer shows the older tasks, and the session doesn't go back into its call by itself. The file of a session that is used again and again has no end.
+A session that is resumed goes back into its call by itself only if it was in it within the last seven days.
+
+**Claude Code's own tasks and conversations aren't touched.**

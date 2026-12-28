@@ -31,11 +31,11 @@ import { Log } from "./log";
 import { OwnPage } from "./own-page";
 import { type PartName, Parts } from "./parts";
 import { FINISHED_MS, PAGE_AWAY_MS } from "./rule";
-import { type Session, Sessions, type Watcher, type WatchRole } from "./sessions";
+import { hearsNews, type Session, Sessions, type Watcher, type WatchRole } from "./sessions";
 import { Sound } from "./sound";
 import { type OwnVersion, type Version, versionOf } from "./versions";
 
-export const KEEP_CALL_MS = 7 * 24 * 60 * 60 * 1000;
+export const KEEP_CALL_MS = 30 * 24 * 60 * 60 * 1000;
 export const IDLE_MS = 10 * 60 * 1000;
 const CALL_ID = /^c-[0-9a-f]{16}$/;
 /** What this hub can do beyond the first version, by the names of the interfaces. */
@@ -122,11 +122,16 @@ const framesOf = ({ stack = "" }: Error): string =>
     .filter((line) => /^\s+at .*:\d+\)?$/.test(line))
     .join("\n");
 
+/** Only the session side of agent-comms sends these. */
+const FROM_COMMS = ["who", "message.send", "session.share"];
+
 class Connection {
   /** What it said in `hello`. */
   version: Version = {};
   role?: Role;
   session?: Session;
+  /** It passes on news about messages. Of the two plugins of one session, only agent-comms does. */
+  messages = false;
   closed = false;
   /** While a frame is being worked on that takes time, the ones after it wait, so that the order holds. */
   busy: Promise<void> | undefined;
@@ -389,6 +394,7 @@ export class Hub {
     if (!Object.hasOwn(ALLOWED, role)) throw new Refusal("bad-frame", "There is no such role.");
     if (!WITHOUT_SESSION.includes(role)) connection.session = this.sessions.hello(frame);
     connection.role = role;
+    connection.messages = isObject(frame.session) && frame.session.messages === true;
     connection.version = versionOf(frame);
     this.log.write("hello", {
       role,
@@ -406,14 +412,20 @@ export class Hub {
       // What the process before was doing says nothing about this one.
       if (session.tools.size === 0) session.state = undefined;
       session.tools.add(connection);
-      this.computer.isBack(session.address);
-      this.sessions.tellParted(session);
+      this.tellNews(session);
     }
     if (session && (role === "watch" || role === "watch.messages"))
       this.watchHere(session, { connection, role });
     if (role === "link") this.linkHere(connection);
     if (role === "speech") this.speechHere(connection);
     for (const call of this.calls.values()) call.show();
+  }
+
+  /** What it hasn't heard yet, if somebody is there who passes it on. */
+  private tellNews(session: Session): void {
+    if (!hearsNews(session)) return;
+    this.computer.isBack(session.address);
+    this.sessions.tellParted(session);
   }
 
   private gone(connection: Connection): void {
@@ -469,6 +481,11 @@ export class Hub {
     frame: Frame,
     type: string,
   ): Promise<void> | void {
+    // agent-voice sends none of these. So it is agent-comms, from before it said so in `hello`.
+    if (!connection.messages && FROM_COMMS.includes(type)) {
+      connection.messages = true;
+      this.tellNews(session);
+    }
     switch (type) {
       case "call.open":
         return this.openCall(connection, session, frame);
@@ -880,7 +897,10 @@ export class Hub {
     );
   }
 
-  /** Deletes what is too old: calls after seven days, messages after one, lines of the log after seven. */
+  /**
+   * Deletes what is too old: calls 30 days after their last use, messages after one day, lines of the log after seven.
+   * In a call that is open, what still waits for the session has an end of its own: `KEEP_WAITING_MS`.
+   */
   private tidy(): void {
     this.tidiedAt = this.now();
     this.log.clean();
@@ -891,7 +911,7 @@ export class Hub {
     for (const id of readdirSync(folder)) {
       const open = this.calls.get(id);
       if (open) {
-        open.expire(before);
+        open.expire();
         continue;
       }
       if (!CALL_ID.test(id) || newestOnDisk(join(folder, id)) >= before) continue;
