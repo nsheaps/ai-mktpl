@@ -2,7 +2,7 @@
   --back: #f3f5f4;
   --box: #ffffff;   --panel: rgb(23 33 30 / 0.07);   --text: #111827;
   --quiet: #5f6673;
-  --line: #b9c4c0;
+  --on-tint: #333c4b;   --line: #b9c4c0;
   --accent: #1d4ed8;
   --on-accent: #ffffff;
   --danger: #c81e1e;
@@ -27,6 +27,7 @@
     --panel: rgb(232 238 236 / 0.07);
     --text: #e5e5e5;
     --quiet: #a9a9b2;
+    --on-tint: #d6d9dd;
     --line: #46534f;
     --accent: #60a5fa;
     --on-accent: #111827;
@@ -326,6 +327,26 @@ main {
   transform: translateX(-50%);
   white-space: nowrap;
 }
+#link-note {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 50%;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  background: var(--box);
+  color: var(--text);
+  font-size: 0.875rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#link-note:empty {
+  padding: 0;
+  border: 0;
+}
 #latest.new {
   background: var(--accent);
   border-color: var(--accent);
@@ -438,6 +459,9 @@ main {
 }
 .mine .picture-in-chat {
   margin-left: auto;
+}
+.picture-in-chat p {
+  margin: 0;
 }
 .picture-in-chat img {
   display: block;
@@ -847,21 +871,17 @@ summary {
   text-align: center;
 }
 .entry {
+    --said: 2rem;
   display: grid;
-    grid-template-columns: minmax(0, max-content) minmax(var(--said, 0px), 1fr) auto;
-  grid-template-areas: "who who ." "text said when" "spoken spoken .";
-  margin-top: 4px;
-}
-.by-press > .entry.reply {
-  --said: 2rem;
-}
-.entry:not(.mine) > .when {
-  margin-left: 14px;
+    grid-template-columns: minmax(0, max-content) minmax(var(--said), 1fr);
+  grid-template-areas: "who who" "text said" "spoken spoken";
+    margin: 4px max(0px, 12% - var(--said)) 0 0;
 }
 .entry.mine {
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: ". who" "when text" ". spoken";
-  column-gap: 14px;
+  grid-template-columns: minmax(var(--said), 1fr) minmax(0, max-content);
+  grid-template-areas: "who who" "said text" "spoken spoken";
+  margin-right: 0;
+  margin-left: max(0px, 12% - var(--said));
 }
 .entry.first {
   margin-top: 10px;
@@ -906,60 +926,82 @@ summary {
   border-radius: var(--round);
   background: oklch(var(--person) var(--hue) / 0.09);
 }
+.entry .text:not(.markdown)::after,
+.entry .markdown p:last-child:not(blockquote *, .markdown :not(:last-child) *)::after,
+.entry .markdown:not(:has(p:last-child:not(blockquote *, .markdown :not(:last-child) *)))::after {
+  content: var(--stamp);
+  display: inline-block;
+  visibility: hidden;
+  margin-left: 0.75rem;
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.entry .markdown:not(:has(p:last-child:not(blockquote *, .markdown :not(:last-child) *)))::after {
+  display: block;
+}
 .when {
-  grid-area: when;
-  align-self: baseline;
+  grid-area: text;
+  align-self: end;
+  justify-self: end;
   position: relative;
   min-height: 0;
-  padding: 0;
+  margin: 0 0.65rem 0.365rem;   padding: 0;
   border: 0;
   background: none;
-  color: var(--quiet);
-  font-size: 0.75rem;
+  color: var(--on-tint);
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  -webkit-user-select: none;   user-select: none;
 }
-.entry .text {
-  align-self: baseline;
+.when:hover {
+  text-decoration: underline;
 }
-.entry:has(> .text > .table:first-child) .when {
-  align-self: start;
-  margin-top: 0.9rem;
+.entry .text a,
+.entry .text [role="link"] {
+  position: relative;
+  z-index: 1;
 }
-.entry:has(> .text > pre:first-child) .when {
-  align-self: start;
-  margin-top: 1.15rem;
-}
-.entry:has(> .text > .picture-in-chat) .when {
-  align-self: end;
-  margin-bottom: 0.4rem;
-}
-.when:is(:hover, :focus)::after {
-  content: attr(data-exact);
+.when::after {
   position: absolute;
-  z-index: 2;   top: -0.25rem;
-  right: -0.25rem;
+  z-index: 2;   right: -0.25rem;
+  bottom: -0.25rem;
+  width: max-content;
+  max-width: 14rem;
   padding: 0.2rem 0.4rem;
   border: 1px solid var(--line);
   border-radius: 0.25rem;
   background: var(--box);
   color: var(--text);
+  white-space: pre-line;
 }
-.mine .when:is(:hover, :focus)::after {
+.when:focus-visible::after {
+  content: attr(data-exact);
+}
+.when.to-the-right::after {
   right: auto;
   left: -0.25rem;
 }
 @media not all and (pointer: coarse) {
-  .when:focus:not(:hover, :focus-visible)::after {
+  .when[data-pressed]::after {
     content: none;
   }
 }
 @media (pointer: coarse) {
+  .when:focus::after {
+    content: attr(data-exact);
+  }
+  .when.has-link:focus::after {
+    content: attr(data-exact) "\A Tap again to copy a link";
+  }
   .when::before {
     content: "";
     position: absolute;
-    inset: -0.85rem -0.8rem;
-  }
+    inset: -0.6rem -0.4rem -0.6rem -0.8rem;   }
+}
+.linked > .text {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 @media (min-width: 1100px) {
   .entry :is(.text, .spoken) {
@@ -1001,9 +1043,6 @@ summary {
   font-size: 0.875rem;
   font-style: italic;
 }
-.typed {
-  margin-left: 0.3rem;
-}
 .spoken {
   grid-area: spoken;
   margin: 0.2rem 0 0;
@@ -1011,26 +1050,30 @@ summary {
   color: var(--quiet);
   font-size: 0.875rem;
 }
-.words-said {
+.words-said,
+.was-spoken {
   grid-area: said;
-  position: relative;
-  z-index: 1;
   align-self: start;
   display: grid;
   place-items: center;
   width: 1.75rem;
   height: 1.5rem;
-  min-height: 0;
   margin: 0.3rem 0 0 0.25rem;
+  color: var(--quiet);
+}
+.mine > .was-spoken {
+  margin: 0.3rem 0.25rem 0 0;
+}
+.words-said {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
   padding: 0;
   border: 1px solid var(--quiet);
   border-radius: 0.4rem;
   background: var(--box);
-  color: var(--quiet);
-  opacity: 0;
-  transition: opacity calc(0.1s * var(--ds-motion-scale));
 }
-.words-said svg {
+:is(.words-said, .was-spoken, .not-aloud) svg {
   width: 1rem;
   height: 1rem;
   fill: none;
@@ -1039,26 +1082,34 @@ summary {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.entry:is(:hover, :focus-within) > .words-said,
-.words-said[aria-expanded="true"] {
-  opacity: 1;
-}
 .words-said[aria-expanded="true"] {
   color: var(--text);
 }
+@media (hover: hover) and (pointer: fine) {
+  .words-said.not-aloud {
+    opacity: 0;
+  }
+  .entry:is(:hover, :focus-within) > .words-said,
+  .words-said[aria-expanded="true"] {
+    opacity: 1;
+  }
+}
+.spoken > .not-aloud svg {
+  vertical-align: -0.15rem;
+}
 @media (hover: none), (pointer: coarse) {
-  .by-press > .entry.reply {
+  .entry {
     --said: 1.75rem;
   }
-  .words-said {
+  .words-said,
+  .was-spoken {
     width: 1.5rem;
     height: 1.25rem;
-    opacity: 1;
   }
   .words-said::before {
     content: "";
     position: absolute;
-    inset: -0.75rem -0.3rem -0.75rem -0.8rem;   }
+    inset: -0.75rem -0.6rem -0.75rem -0.5rem;   }
 }
 .spoken > :first-child {
   margin-right: 0.35rem;
@@ -1085,10 +1136,10 @@ summary {
   margin-top: 0;
 }
 .markdown a,
-[data-to-task][role="link"] {
+:is([data-to-task], [data-to-message])[role="link"] {
   color: var(--accent);
 }
-[data-to-task][role="link"] {
+:is([data-to-task], [data-to-message])[role="link"] {
   margin-inline: -0.3rem;
   padding: 0.3rem;
   border-radius: 0.3rem;
@@ -1105,8 +1156,14 @@ summary {
 .markdown pre,
 .table {
   max-width: 100%;
+}
+.markdown pre > code,
+.table {
   overflow-x: auto;
 }
+.markdown pre > code {
+  display: block;
+  line-height: 1.61; }
 .markdown pre {
   padding: 0.6rem;
   border-radius: var(--round);
@@ -1133,6 +1190,81 @@ blockquote {
   margin: 0.5rem 0;
   padding-left: 0.8rem;
   border-left: 3px solid var(--line);
+}
+.markdown :is(pre, blockquote):has(> .copy) {
+  position: relative;
+  min-height: 1.5rem;
+  padding-right: 2.1rem;
+}
+.markdown :is(pre, blockquote):has(> .copy)::after {
+  content: "";
+  display: block;
+  width: 5.5rem;
+  max-width: 100%;
+}
+.copy {
+  position: absolute;
+  z-index: 1;   top: 0.3rem;
+  right: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--quiet);
+  border-radius: 0.4rem;
+  background: var(--box);
+  color: var(--quiet);
+  opacity: 0;
+  transition: opacity calc(0.1s * var(--ds-motion-scale));
+  user-select: none;
+}
+blockquote > .copy {
+  top: 0;
+}
+.copy svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:is(pre, blockquote):hover > .copy,
+.copy:is(:focus-visible, [data-said]) {
+  opacity: 1;
+}
+.copy[data-said]::after {
+  content: attr(data-said);
+  position: absolute;
+  z-index: 2;
+  right: calc(100% + 0.3rem);
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--box);
+  color: var(--text);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+@media (hover: none), (pointer: coarse) {
+  .markdown :is(pre, blockquote):has(> .copy) {
+    min-height: 2.25rem;
+    padding-right: 2.75rem;
+  }
+  .copy {
+    top: 0.25rem;
+    right: 0.5rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    opacity: 1;
+  }
+  .copy::before {
+    content: "";
+    position: absolute;
+    inset: calc(-0.5rem - 1px);   }
 }
 
 dialog {
@@ -1183,6 +1315,20 @@ dialog > .close {
   background: none;
   font-size: 1.7rem;
   line-height: 1;
+}
+#move {
+  width: min(28rem, calc(100vw - 1.5rem));
+}
+#move-to {
+  overflow-wrap: anywhere;
+}
+#move > h2 {
+  margin: 1rem 1rem 0;
+}
+#move .both {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
 }
 .window {
   display: grid;
@@ -1769,10 +1915,10 @@ legend {
   }
 }
 
-:is(.table, .markdown pre)::-webkit-scrollbar {
+:is(.table, .markdown pre > code)::-webkit-scrollbar {
   height: 0.4rem;
 }
-:is(.table, .markdown pre)::-webkit-scrollbar-thumb {
+:is(.table, .markdown pre > code)::-webkit-scrollbar-thumb {
   border-radius: 0.2rem;
   background: var(--quiet);
 }

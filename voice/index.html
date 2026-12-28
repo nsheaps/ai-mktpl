@@ -9,19 +9,19 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="page-version" content="1.1.7" />
+    <meta name="page-version" content="1.1.8" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss: ws://127.0.0.1:* ws://localhost:*; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'"
     />
     <title>Voice call</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=1.1.7" />
-    <script type="module" src="app.js?v=1.1.7"></script>
+    <link rel="stylesheet" href="style.css?v=1.1.8" />
+    <script type="module" src="app.js?v=1.1.8"></script>
   </head>
   <body>
     <header>
-      <div class="about">v<span id="version">1.1.7</span> </div>
+      <div class="about">v<span id="version">1.1.8</span> </div>
       <p id="status" role="status"></p>
       <p id="now" aria-hidden="true"></p>
       <p id="here"></p>
@@ -176,8 +176,10 @@
               <button id="latest" type="button" aria-label="Jump to the latest message" hidden>
                 <span aria-hidden="true">↓</span>
               </button>
+              <p id="link-note" role="status"></p>
             </div>
           </section>
+          <p id="copy-said" class="only-said" role="status"></p>
           <div id="typing"><p class="sent" role="status"></p></div>
         </div>
       </div>
@@ -299,6 +301,19 @@
         </div>
       </div>
       <button class="close" type="button" aria-label="Close">×</button>
+    </dialog>
+
+    <dialog id="move" aria-labelledby="move-title" aria-describedby="move-to">
+      <h2 id="move-title">The call has a new address</h2>
+      <div class="content" tabindex="-1" autofocus>
+        <p id="move-to"><strong id="move-host"></strong><span id="move-path"></span></p>
+        <p id="move-when"></p>
+        <p id="move-stays" class="hint"></p>
+        <div class="both">
+          <button id="move-go" class="primary" type="button">Go now</button>
+          <button id="move-stay" type="button">Stay here</button>
+        </div>
+      </div>
     </dialog>
 
     <dialog id="task" aria-labelledby="task-title">
