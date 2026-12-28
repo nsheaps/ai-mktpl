@@ -44,7 +44,7 @@
     {
       "name": "agent-comms",
       "description": "Lets sessions on one Mac find each other and exchange messages through one background process, and brings the page for calls with a session. In development.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "Nathan Heaps"
       },
@@ -68,7 +68,7 @@
     {
       "name": "agent-voice-next",
       "description": "Talk with a Claude Code session: open a call from a page, say something, hear the reply. Recognises and makes speech on the Mac. Needs agent-comms for the connection and the page. In development.",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "author": {
         "name": "Nathan Heaps"
       },
