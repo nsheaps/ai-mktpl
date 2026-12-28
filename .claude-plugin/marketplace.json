@@ -42,6 +42,18 @@
       "keywords": ["cast", "chromecast", "tv", "screen"]
     },
     {
+      "name": "agent-comms",
+      "description": "Lets sessions on one Mac find each other and exchange messages through one background process, and brings the page for calls with a session. In development.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Nathan Heaps"
+      },
+      "source": "./plugins/agent-comms",
+      "category": "utility",
+      "tags": ["utility"],
+      "keywords": ["sessions", "messages", "multi-agent", "voice", "webrtc"]
+    },
+    {
       "name": "agent-tab-titles",
       "description": "Set tmux/iTerm2 tab titles to agent roles in agent team sessions. Disables Claude Code's LLM-generated titles and uses SessionStart hook to set role-based names.",
       "version": "0.1.5",
@@ -52,6 +64,18 @@
       "category": "utility",
       "tags": ["utility"],
       "keywords": ["tmux", "iterm2", "tab-title", "agent-teams", "pane-title"]
+    },
+    {
+      "name": "agent-voice-next",
+      "description": "Talk with a Claude Code session: open a call from a page, say something, hear the reply. Recognises and makes speech on the Mac. Needs agent-comms for the connection and the page. In development.",
+      "version": "0.1.8",
+      "author": {
+        "name": "Nathan Heaps"
+      },
+      "source": "./plugins/agent-voice-next",
+      "category": "utility",
+      "tags": ["utility", "skill"],
+      "keywords": ["voice", "speech", "call"]
     },
     {
       "name": "agent-workspace",
