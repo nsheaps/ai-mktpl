@@ -29,5 +29,6 @@
   },
   "homepage": "https://github.com/nsheaps/ai-mktpl/tree/main/plugins/agent-voice-next",
   "repository": "https://github.com/nsheaps/ai-mktpl",
+  "license": "SEE LICENSE IN LICENSE",
   "dependencies": ["agent-comms"]
 }

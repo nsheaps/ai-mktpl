@@ -8,5 +8,6 @@
   },
   "keywords": ["sessions", "messages", "multi-agent", "voice", "webrtc"],
   "homepage": "https://github.com/nsheaps/ai-mktpl/tree/main/plugins/agent-comms",
-  "repository": "https://github.com/nsheaps/ai-mktpl"
+  "repository": "https://github.com/nsheaps/ai-mktpl",
+  "license": "SEE LICENSE IN LICENSE"
 }

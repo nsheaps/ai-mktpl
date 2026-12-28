@@ -92,4 +92,4 @@ A session that is started by another one inherits `AGENT_VOICE_CODE`, too. It le
 | `hooks/`   | Which hooks run                                                             |
 | `skills/`  | The commands `call` and `setup`                                             |
 
-The licence is [the marketplace's](../../LICENSE.md).
+The licence is in [LICENSE](LICENSE). It doesn't cover the word list for new codes, `session/words.txt`: that comes from the EFF, see [DEPENDENCIES.md](DEPENDENCIES.md).

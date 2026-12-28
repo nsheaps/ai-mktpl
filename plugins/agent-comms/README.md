@@ -52,4 +52,4 @@ A phone or another computer can't open that one. For them, put the built page at
 | `page/`    | The page for the browser, and the program that serves it on this computer |
 | `session/` | What a session has: tools, watcher and hooks for messages                 |
 
-The licence is [the marketplace's](../../LICENSE.md).
+The licence is in [LICENSE](LICENSE).
