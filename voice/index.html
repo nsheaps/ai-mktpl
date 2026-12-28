@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ds-look="call">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -9,19 +9,19 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="page-version" content="1.1.9" />
+    <meta name="page-version" content="1.1.10" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss: ws://127.0.0.1:* ws://localhost:*; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'"
     />
     <title>Voice call</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=1.1.9" />
-    <script type="module" src="app.js?v=1.1.9"></script>
+    <link rel="stylesheet" href="style.css?v=1.1.10" />
+    <script type="module" src="app.js?v=1.1.10"></script>
   </head>
   <body>
     <header>
-      <div class="about">v<span id="version">1.1.9</span> </div>
+      <div class="about">v<span id="version">1.1.10</span> </div>
       <p id="status" role="status"></p>
       <p id="now" aria-hidden="true"></p>
       <p id="here"></p>
@@ -125,40 +125,6 @@
       <div id="call" hidden>
         <section id="side" aria-label="Call">
           <h1 id="title">Voice call</h1>
-          <ul id="people" aria-label="In the call">
-            <li id="me">
-              <span class="dot" aria-hidden="true"></span>
-              <span class="name"></span>
-              <span class="doing"></span>
-              <label class="switch" id="mode">
-                <input id="mode-switch" type="checkbox" role="switch" aria-label="Push to talk" />
-                <span id="mode-name">Open mic</span>
-              </label>
-              <div class="buttons">
-                <button id="mute" type="button" aria-pressed="false">Mute</button>
-                <button
-                  id="hold"
-                  class="primary"
-                  type="button"
-                  aria-description="Press once to begin and once more to end, or hold the space bar"
-                  hidden
-                >
-                  Hold to talk
-                </button>
-                <button id="hang-up" type="button">Hang up</button>
-              </div>
-            </li>
-          </ul>
-          <p id="notice" role="status"></p>
-          <p id="simpler" role="status"></p>
-          <div id="revive" role="status" hidden>
-            <p>Type <code>/mcp reconnect all</code> in its terminal. <span id="kept"></span></p>
-            <button id="copy-command" type="button">Copy the command</button>
-            <span id="command-copied"></span>
-            <p class="hint">
-              In Claude Code before 2.1.284, type <code>/mcp</code> and choose Reconnect.
-            </p>
-          </div>
           <details id="tasks" open hidden>
             <summary>
               Tasks <span id="tasks-open" aria-hidden="true"></span> <span id="task-count"></span>
@@ -180,8 +146,77 @@
             </div>
           </section>
           <p id="copy-said" class="only-said" role="status"></p>
+          <div id="notes">
+            <p id="notice" role="status"></p>
+            <p id="simpler" role="status"></p>
+            <div id="revive" role="status" hidden>
+              <p>Type <code>/mcp reconnect all</code> in its terminal. <span id="kept"></span></p>
+              <button id="copy-command" type="button">Copy the command</button>
+              <span id="command-copied"></span>
+              <p class="hint">
+                In Claude Code before 2.1.284, type <code>/mcp</code> and choose Reconnect.
+              </p>
+            </div>
+          </div>
           <div id="typing"><p class="sent" role="status"></p></div>
         </div>
+        <section id="controls" class="ds-callbar-stand" aria-label="Call controls">
+          <div id="bar" class="ds-callbar">
+            <button
+              id="hang-up"
+              class="ds-round ds-round--leave"
+              type="button"
+              aria-label="Hang up"
+            >
+              <span class="ds-bubble">Hang up</span>
+            </button>
+            <!-- Its place is fixed already. It is shown once the page can really record. -->
+            <button
+              id="record"
+              class="ds-round rec"
+              type="button"
+              aria-label="Record the call"
+              aria-description="Let the others know that you're recording."
+              aria-pressed="false"
+              hidden
+            >
+              <span class="rec-sign" aria-hidden="true">REC</span>
+              <span class="ds-bubble" aria-hidden="true"
+                >Record the call<small>Let the others know that you're recording.</small></span
+              >
+            </button>
+            <ul id="people" class="ds-pill" aria-label="In the call">
+              <li id="me" class="ds-person ds-person--me">
+                <button class="dot ds-presence" type="button"></button>
+                <span class="name ds-person-name"></span>
+                <span class="doing ds-person-state"></span>
+              </li>
+            </ul>
+            <button id="mute" class="ds-round" type="button" aria-pressed="false">
+              <span class="ds-bubble">Mute</span>
+            </button>
+            <button
+              id="hold"
+              class="ds-round"
+              type="button"
+              aria-description="Press once to begin and once more to end, or hold the space bar"
+              hidden
+            >
+              <span class="ds-round-label" aria-hidden="true">Hold</span>
+              <span class="ds-bubble">Hold to talk</span>
+            </button>
+            <button
+              id="mode-switch"
+              class="ds-round"
+              type="button"
+              aria-label="Push to talk"
+              aria-pressed="false"
+            >
+              <span class="ds-bubble">Push to talk</span>
+              <span id="mode-name" aria-hidden="true">Open mic</span>
+            </button>
+          </div>
+        </section>
       </div>
     </main>
 
@@ -314,6 +349,12 @@
           <button id="move-stay" type="button">Stay here</button>
         </div>
       </div>
+    </dialog>
+
+    <dialog id="profile" aria-labelledby="profile-title">
+      <h2 id="profile-title"></h2>
+      <div id="profile-about" class="content" tabindex="-1" autofocus></div>
+      <button class="close" type="button" aria-label="Close">×</button>
     </dialog>
 
     <dialog id="task" aria-labelledby="task-title">
