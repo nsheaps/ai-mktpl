@@ -1,0 +1,258 @@
+#!/usr/bin/env bash
+# auto-mode-rules: propose, apply, list and undo changes to the autoMode rules
+# in Claude Code's user settings. Sessions may only propose. Writing needs the
+# user to type "yes" at a real terminal (the tty of the process, not stdin).
+#
+#   auto-mode-rules propose --list allow|soft_deny|environment (--add|--remove) "<sentence>" \
+#                           --why "<reason>" [--blocked "<what was blocked>"]
+#   auto-mode-rules list            show the autoMode rules in place and the proposals waiting
+#   auto-mode-rules apply [<id>]    show one proposal and write it after the user confirms
+#   auto-mode-rules discard <id>    drop a proposal without applying it
+#   auto-mode-rules undo            put back autoMode as it was before the last apply or undo
+#
+# Only the "autoMode" key is ever changed. hard_deny, permissions (deny lists,
+# modes) and every other key stay byte-for-byte equal in value; the script
+# checks that before it writes. The settings file is never printed.
+#
+# Environment (tests use these; you normally set none):
+#   AUTO_MODE_RULES_SETTINGS  settings file   (default: ${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json)
+#   AUTO_MODE_RULES_STATE     state folder    (default: ${XDG_STATE_HOME:-~/.local/state}/auto-mode-rules)
+set -euo pipefail
+umask 077
+
+settings="${AUTO_MODE_RULES_SETTINGS:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json}"
+state="${AUTO_MODE_RULES_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/auto-mode-rules}"
+pending="$state/proposals"
+done_dir="$state/applied"
+backups="$state/backups"
+lists="allow soft_deny environment"
+
+die() { echo "auto-mode-rules: $*" >&2; exit 1; }
+
+need_state() {
+  mkdir -p "$pending" "$done_dir" "$backups"
+  chmod 700 "$state" "$pending" "$done_dir" "$backups"
+  if git -C "$state" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    die "the state folder $state is inside a git repository; backups must not be. Set AUTO_MODE_RULES_STATE."
+  fi
+}
+
+real_settings() { # the file behind any symlink, so a replace keeps the link
+  [ -f "$settings" ] || die "no settings file at $settings"
+  realpath "$settings"
+}
+
+check_text() { # check_text <name> <value>
+  local name="$1" value="$2"
+  [ -n "${value//[[:space:]]/}" ] || die "$name is empty"
+  [ "${#value}" -le 500 ] || die "$name is longer than 500 characters"
+  case "$value" in *[[:cntrl:]]*) die "$name contains a control character or a line break" ;; esac
+}
+
+# ---------- propose: write a proposal file, change nothing else ----------
+cmd_propose() {
+  local list="" action="" rule="" why="" blocked=""
+  while [ $# -gt 0 ]; do
+    case "$1" in --list | --add | --remove | --why | --blocked) [ $# -ge 2 ] || die "$1 needs a value" ;; esac
+    case "$1" in
+      --list) list="$2"; shift 2 ;;
+      --add) action=add; rule="$2"; shift 2 ;;
+      --remove) action=remove; rule="$2"; shift 2 ;;
+      --why) why="$2"; shift 2 ;;
+      --blocked) blocked="$2"; shift 2 ;;
+      *) die "unknown option for propose: $1" ;;
+    esac
+  done
+  case " $lists " in *" $list "*) ;; *) die "--list must be one of: $lists (hard_deny cannot be changed with this tool)" ;; esac
+  [ -n "$action" ] || die "give --add \"<sentence>\" or --remove \"<sentence>\""
+  check_text "the rule" "$rule"
+  check_text "--why" "$why"
+  [ -z "$blocked" ] || check_text "--blocked" "$blocked"
+  # shellcheck disable=SC2016 # the literal string $defaults
+  [ "$rule" != '$defaults' ] || die '"$defaults" cannot be proposed'
+  need_state
+  local id
+  id="$(date -u +%Y%m%dT%H%M%SZ)-$$-$RANDOM"
+  jq -n --arg id "$id" --arg list "$list" --arg action "$action" --arg rule "$rule" \
+    --arg why "$why" --arg blocked "$blocked" --arg by "${CLAUDE_SESSION_NAME:-${DEV_ORCH_SELF:-unknown}}" \
+    '{id:$id, list:$list, action:$action, rule:$rule, why:$why, blocked:$blocked, proposed_by:$by,
+      proposed_at:(now|todate)}' >"$pending/$id.json"
+  echo "Proposal $id saved. Nothing in the settings changed."
+  echo "To apply it, the user runs this in a terminal of their own (not inside a Claude session):"
+  echo "  $(cd "$(dirname "$0")" && pwd)/auto-mode-rules apply $id"
+}
+
+# ---------- list ----------
+cmd_list() {
+  local real
+  real="$(real_settings)"
+  jq -r '(.autoMode // {}) as $a
+    | ["allow","soft_deny","environment","hard_deny"][] as $k
+    | "\($k):", (($a[$k] // [])[] | "  - \(.)"), ""' "$real"
+  if [ -d "$pending" ] && ls "$pending"/*.json >/dev/null 2>&1; then
+    echo "Proposals waiting:"
+    for f in "$pending"/*.json; do
+      jq -r '"  \(.id): \(.action) in \(.list): \(.rule)"' "$f"
+    done
+  else
+    echo "No proposals waiting."
+  fi
+}
+
+# ---------- writing helpers ----------
+confirm_at_tty() { # confirm_at_tty <question>; returns 0 only for "yes" typed at a real terminal
+  if ! { exec 3</dev/tty; } 2>/dev/null || ! [ -t 3 ]; then
+    die "no terminal. Run this in a terminal of your own, outside any Claude session; it never writes without a person typing yes there."
+  fi
+  local answer=""
+  printf '%s Type yes to write it, anything else to stop: ' "$1" >/dev/tty
+  IFS= read -r answer <&3 || true
+  exec 3<&-
+  [ "$answer" = "yes" ]
+}
+
+file_mode() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; } # GNU first: on Linux, stat -f means file system
+
+# Lock, check nothing changed since it was shown, back up, validate, replace atomically.
+lock_dir=""
+tmp_file=""
+old_file=""
+new_file=""
+release() {
+  rm -f "${tmp_file:-}" "${old_file:-}" "${new_file:-}"
+  [ -z "$lock_dir" ] || rmdir "$lock_dir" 2>/dev/null || true
+}
+trap release EXIT
+
+write_auto_mode() { # write_auto_mode <autoMode shown as now> <autoMode to write> <label>
+  local shown_auto="$1" new_auto="$2" label="$3" real dir backup
+  real="$(real_settings)"
+  dir="$(dirname "$real")"
+  mkdir "$state/lock" 2>/dev/null || die "another auto-mode-rules write is running (lock $state/lock). If none is, remove that folder."
+  lock_dir="$state/lock"
+  cmp -s <(jq -cS '.autoMode // {}' "$real") <(jq -cS . "$shown_auto") \
+    || die "the autoMode rules changed after the difference was shown; nothing written. Run the command again."
+  backup="$backups/$(date -u +%Y%m%dT%H%M%SZ)-$$-$label.json"
+  # Only autoMode is saved: undo needs no more, and the rest of the file can hold secrets.
+  jq '{autoMode: (.autoMode // {})}' "$real" >"$backup"
+  chmod 600 "$backup"
+  tmp_file="$(mktemp "$dir/.settings.auto-mode-rules.XXXXXX")"
+  jq --slurpfile a "$new_auto" '.autoMode = $a[0]' "$real" >"$tmp_file"
+  jq -e 'type == "object"' "$tmp_file" >/dev/null || die "the new settings are not a JSON object; nothing written"
+  [ "$(jq -cS 'del(.autoMode)' "$real")" = "$(jq -cS 'del(.autoMode)' "$tmp_file")" ] \
+    || die "a key other than autoMode would change; nothing written"
+  [ "$(jq -cS '.autoMode.hard_deny' "$real")" = "$(jq -cS '.autoMode.hard_deny' "$tmp_file")" ] \
+    || die "hard_deny would change; nothing written"
+  chmod "$(file_mode "$real")" "$tmp_file"
+  mv -f "$tmp_file" "$real"
+  tmp_file=""
+  rmdir "$lock_dir"
+  lock_dir=""
+  echo "Written. Backup: $backup"
+}
+
+show_diff() { # show_diff <old autoMode file> <new autoMode file>
+  diff -u --label "autoMode now" --label "autoMode after" <(jq . "$1") <(jq . "$2") || true
+}
+
+# ---------- apply ----------
+cmd_apply() {
+  need_state
+  local file
+  if [ $# -gt 0 ]; then
+    case "$1" in */* | .*) die "bad proposal id" ;; esac
+    file="$pending/$1.json"
+    [ -f "$file" ] || die "no waiting proposal $1"
+  else
+    # shellcheck disable=SC2012 # the names are our own timestamps
+    file="$(ls "$pending"/*.json 2>/dev/null | head -n 1 || true)"
+    [ -n "$file" ] || { echo "No proposals waiting."; return 0; }
+  fi
+  local list action rule real old new
+  list="$(jq -r .list "$file")"; action="$(jq -r .action "$file")"; rule="$(jq -r .rule "$file")"
+  case " $lists " in *" $list "*) ;; *) die "proposal names list '$list', which this tool does not change" ;; esac
+  # shellcheck disable=SC2016 # the literal string $defaults
+  [ "$rule" != '$defaults' ] || die '"$defaults" cannot be changed'
+  real="$(real_settings)"
+  old_file="$(mktemp "$state/.old.XXXXXX")"; new_file="$(mktemp "$state/.new.XXXXXX")"
+  old="$old_file"; new="$new_file"
+  jq '.autoMode // {}' "$real" >"$old"
+  if [ "$action" = add ]; then
+    jq --arg l "$list" --arg r "$rule" '.[$l] = (if (.[$l] // []) | index($r) then .[$l] else ((.[$l] // ["$defaults"]) + [$r]) end)' "$old" >"$new"
+  else
+    jq --arg l "$list" --arg r "$rule" '.[$l] = ((.[$l] // []) - [$r])' "$old" >"$new"
+  fi
+  jq -r '"Proposal \(.id) from \(.proposed_by), \(.proposed_at)",
+    "  \(if .action == "add" then "Add to" else "Remove from" end) the \(.list) list:",
+    "    \(.rule)",
+    "  Why: \(.why)",
+    (if .blocked != "" then "  What was blocked: \(.blocked)" else empty end)' "$file"
+  echo
+  if cmp -s <(jq -cS . "$old") <(jq -cS . "$new"); then
+    echo "This changes nothing (the rule is already $( [ "$action" = add ] && echo there || echo absent )). Marking it done."
+    mv "$file" "$done_dir/"
+    return 0
+  fi
+  show_diff "$old" "$new"
+  echo
+  if confirm_at_tty "Write this change to $settings?"; then
+    write_auto_mode "$old" "$new" "apply"
+    mv "$file" "$done_dir/"
+  else
+    echo "Stopped. Nothing written; the proposal is still waiting."
+  fi
+  rm -f "$old" "$new"
+}
+
+# ---------- discard ----------
+cmd_discard() {
+  need_state
+  [ $# -eq 1 ] || die "usage: auto-mode-rules discard <id>"
+  case "$1" in */* | .*) die "bad proposal id" ;; esac
+  [ -f "$pending/$1.json" ] || die "no waiting proposal $1"
+  rm -f "$pending/$1.json"
+  echo "Proposal $1 dropped."
+}
+
+# ---------- undo ----------
+cmd_undo() {
+  need_state
+  local last real old new
+  # shellcheck disable=SC2012 # the names are our own timestamps
+  last="$(ls "$backups"/*.json 2>/dev/null | tail -n 1 || true)"
+  [ -n "$last" ] || die "no backup to go back to"
+  real="$(real_settings)"
+  old_file="$(mktemp "$state/.old.XXXXXX")"; new_file="$(mktemp "$state/.new.XXXXXX")"
+  old="$old_file"; new="$new_file"
+  jq '.autoMode // {}' "$real" >"$old"
+  jq '.autoMode // {}' "$last" >"$new"
+  echo "Undo: put back autoMode as it was in backup $(basename "$last")."
+  echo "Only autoMode changes; the rest of the settings stays as it is now."
+  echo
+  if cmp -s <(jq -cS . "$old") <(jq -cS . "$new"); then
+    echo "autoMode already equals that backup. Nothing to do."
+  elif ! [ "$(jq -cS .hard_deny "$old")" = "$(jq -cS .hard_deny "$new")" ]; then
+    die "that backup has a different hard_deny list; this tool does not change hard_deny"
+  else
+    show_diff "$old" "$new"
+    echo
+    if confirm_at_tty "Write this change to $settings?"; then
+      write_auto_mode "$old" "$new" "undo"
+      rm -f "$last"
+    else
+      echo "Stopped. Nothing written."
+    fi
+  fi
+  rm -f "$old" "$new"
+}
+
+for tool in jq realpath; do command -v "$tool" >/dev/null || die "$tool is needed"; done
+case "${1-}" in
+  propose) shift; cmd_propose "$@" ;;
+  list) shift; cmd_list ;;
+  apply) shift; cmd_apply "$@" ;;
+  discard) shift; cmd_discard "$@" ;;
+  undo) shift; cmd_undo ;;
+  -h | --help | help | "") sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "unknown command $1 (try --help)" ;;
+esac
