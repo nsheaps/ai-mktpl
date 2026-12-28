@@ -1,0 +1,13 @@
+{
+  "name": "agent-cast",
+  "version": "0.1.0",
+  "description": "Finds Google Cast devices in the local network and shows a picture, or a still picture of a web page, on one of them. Ends only what it started. In development.",
+  "author": {
+    "name": "Nathan Heaps",
+    "url": "https://github.com/nsheaps"
+  },
+  "homepage": "https://github.com/nsheaps/ai-mktpl/tree/main/plugins/agent-cast",
+  "repository": "https://github.com/nsheaps/ai-mktpl",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": ["cast", "chromecast", "tv", "screen"]
+}
