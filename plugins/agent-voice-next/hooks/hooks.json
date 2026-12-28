@@ -1,0 +1,105 @@
+{
+  "modules": ["./context-used.ts"],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/hooks/check.sh\" --session",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "idle_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "TaskCreate|TaskUpdate|TaskList",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

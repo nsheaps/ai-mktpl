@@ -1,0 +1,53 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/hub/register.ts\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/hook.ts\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

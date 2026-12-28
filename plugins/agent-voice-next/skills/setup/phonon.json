@@ -1,0 +1,1384 @@
+{
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+  "config": {
+    "mediaType": "application/vnd.docker.container.image.v1+json",
+    "digest": "sha256:6dea9a6341f5e24bdebd85d28f8cc777ad70c20fe03d71150b86c286ab7b2850",
+    "size": 190
+  },
+  "layers": [
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:89b02e717f902e89e567334256a9eb2fde330befee1dbf2b05a9fffcbc92159e",
+      "size": 144,
+      "name": "flow_lm.bos_emb"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:33d86745f154a931b4490ab3821cccc623e97bc264aedcb34f51f3692c4dc3b8",
+      "size": 1168,
+      "name": "flow_lm.condition_provider.conditioners.duration_delta.learnt_padding"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ab8b0aad1ea544fb956d11540054d865819592889da069a6b931e727760e20ca",
+      "size": 131224,
+      "name": "flow_lm.condition_provider.conditioners.duration_delta.output_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:0f03bc43e998f8132316c4fe83e544055eb6439112b41e6bc206b8396406ff8c",
+      "size": 1160,
+      "name": "flow_lm.condition_provider.conditioners.num_speakers.embed.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:b538417dcc23a5c386cd8b24a1cd1687f182f473792bd03241ca0864fad01a10",
+      "size": 1168,
+      "name": "flow_lm.condition_provider.conditioners.num_speakers.learnt_padding"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:3230953ac7d5b7e0f7c9533a3e8e1cd8ffb2ece7259d19e26139f76eed47ce43",
+      "size": 16528,
+      "name": "flow_lm.condition_provider.conditioners.num_speakers.output_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:15650e057554ec7488304f73df143891ec2aa53d8893c0572ab58c672c4cdc5a",
+      "size": 1168,
+      "name": "flow_lm.condition_provider.conditioners.speaker_wavs.learnt_padding"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:0236c291268865c92afc8f85d32122180aaa6f93258d53f25b87e0ad680fba04",
+      "size": 524432,
+      "name": "flow_lm.condition_provider.conditioners.speaker_wavs.output_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:2c970e0d5081765e6b219ba139f630983d16f2ecad65243c2dfc36407ad7841c",
+      "size": 4097176,
+      "name": "flow_lm.condition_provider.conditioners.transcript_in_segment.embed.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:03fba3a4f9cda3f783a7247399e0fa595a483fe9b783ede3ad015a45d281fe3e",
+      "size": 1176,
+      "name": "flow_lm.condition_provider.conditioners.transcript_in_segment.learnt_padding"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:2d6cc24dad2e33aeca3857c39748ece236945f49b646de62b7c82d9be2b03d34",
+      "size": 144,
+      "name": "flow_lm.emb_mean"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:9974b6cb6d414c76a8a0902729c3d2b4b384fba9757add3b88e611e667ae65eb",
+      "size": 144,
+      "name": "flow_lm.emb_std"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ca9a0a039fc258552878adb3d963aca800ee34abde25fd454dfc82eecbf3a415",
+      "size": 160,
+      "name": "flow_lm.flow.w_s_t.0.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:db4f9dc472b7ba4c294d722d44da37f76432795d836183dbd67c76b1b2a1569f",
+      "size": 224,
+      "name": "flow_lm.flow.w_s_t.0.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:562e4e78a5e83b4ca20deb6fad3b12e690332bf4c61423990236b911e3927ea7",
+      "size": 160,
+      "name": "flow_lm.flow.w_s_t.3.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:32ebeba25f4dbf47501516ac8d1857b2f53c31914ab98de944cec8a5ea348701",
+      "size": 2144,
+      "name": "flow_lm.flow.w_s_t.3.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:acd788439710546bdd3a8437c2a0f772d16f855d92fd2c0621a322b8e556ddaa",
+      "size": 160,
+      "name": "flow_lm.flow.w_s_t.6.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:bb0ff92e20c9fb4d1548f43b79a91e6479e3681fcdefdb43947af2c7cf0de1f2",
+      "size": 2144,
+      "name": "flow_lm.flow.w_s_t.6.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:cf026dfbeb22aa17c423c0f94d4d7e48494aca485818540acd41da47d9dc41b8",
+      "size": 90,
+      "name": "flow_lm.flow.w_s_t.9.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:67be17d6280939d2c807ccc171b7846c67fb275a4eb584d2a7ddbfb7d63e4024",
+      "size": 160,
+      "name": "flow_lm.flow.w_s_t.9.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:d2ed562f22ab603c5ec3c2f9e50916a174a23f2a20e4ec6f4f4fe58f10b60f6c",
+      "size": 1128,
+      "name": "flow_lm.flow_net.cond_embed.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:947881a9e796b86fc5b2e1386ac7d4edd08e9c130e57d8cd0c297418033f5ec4",
+      "size": 524400,
+      "name": "flow_lm.flow_net.cond_embed.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:41beccbb383225cabdfdc189304a56c4064900687c4069bc9b258158b21fffe5",
+      "size": 2168,
+      "name": "flow_lm.flow_net.final_layer.adaLN_modulation.1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:5e471a6507e6620bc2713e0ffcb9b5179b8ffd4b45b9320459f2c13f408247eb",
+      "size": 1048712,
+      "name": "flow_lm.flow_net.final_layer.adaLN_modulation.1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:849c27df223f64545298dc29e27464d0285ffb2a7b919403e439199b14bfb38f",
+      "size": 168,
+      "name": "flow_lm.flow_net.final_layer.linear.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:4dd13f09194447a4a72073224d2d9d47106d62db70e4e33ec31bea9e2f8d70e4",
+      "size": 32888,
+      "name": "flow_lm.flow_net.final_layer.linear.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:92ee58b2ac436c0381dc0603c9e63d3372ac70d22c49d14e1b14890d9b0d5bf4",
+      "size": 1128,
+      "name": "flow_lm.flow_net.input_proj.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:474a435d6ca733088c4a171f4f30fa8841ccd51eba31fb2cf8ebe252fa42e30d",
+      "size": 32880,
+      "name": "flow_lm.flow_net.input_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ad45a54ac12297b4ffaadc52abc9e746b3512d0f0c072d512ab1229b4827bda3",
+      "size": 3200,
+      "name": "flow_lm.flow_net.res_blocks.0.adaLN_modulation.1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:2e599bf85927c25ec3672ecf251ad344e71715323959dc8ce8e95a001f1e864d",
+      "size": 1573000,
+      "name": "flow_lm.flow_net.res_blocks.0.adaLN_modulation.1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:51ee2e7baceea62190e60e6fbf4831d37c6dc24df56c4416296dd681ed5613b8",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.0.in_ln.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:0f288f748491af84f9126b543a7ea66418d1e08f07539da36429bafd1481aea8",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.0.in_ln.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:01f67b5bde09d03653513a84f402bb991d3c31d11b00864cdc5855893f9f609f",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.0.mlp.0.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:4cf74363f61ac5e26aaf018bdf8033dc2e86af2eebb2baa570ecb3d2eff681f2",
+      "size": 524408,
+      "name": "flow_lm.flow_net.res_blocks.0.mlp.0.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:db058b28ddf1fb13d7079a880e81756ea5d34d2c30d261d48786aa601ac63b41",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.0.mlp.2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:b2b7152779d9bed505f8f2471f42622b31ec1188b599fe49f21266d06a836a59",
+      "size": 524408,
+      "name": "flow_lm.flow_net.res_blocks.0.mlp.2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:9319360bebb87fead2347f31433a2f101ecab78e2b02632171ca38a341069c28",
+      "size": 3200,
+      "name": "flow_lm.flow_net.res_blocks.1.adaLN_modulation.1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:eefd0873ffe1a7114e176fa371f7977d4f8519068578aabb92f7ebb7a354f3e8",
+      "size": 1573000,
+      "name": "flow_lm.flow_net.res_blocks.1.adaLN_modulation.1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:bf371a2105157a462c55363f7ed6471b4bfce387796c9114dc7c822b75247ead",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.1.in_ln.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:d76e2da0fbe81778f737f020bb78491a758a8262a6377d6de7cb9da15822f1b3",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.1.in_ln.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ef47c20adc16e18d2e09076d62db3f0b5f7830b46b9422bee5e19e61fcbfa6c4",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.1.mlp.0.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:85694a59271e0f143603f0a07ca8bd17eb3c08bd9676f52be1d86b7047971a68",
+      "size": 524408,
+      "name": "flow_lm.flow_net.res_blocks.1.mlp.0.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:b15ecb74c89e044ab6d10096a41f621b597d3470e8b5b6a62f330de6c120cf7a",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.1.mlp.2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:e8ad2d3bf4333c2d3abed4ab4267396b657e9275c8bcc2f947451af9a54ade23",
+      "size": 524408,
+      "name": "flow_lm.flow_net.res_blocks.1.mlp.2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:5c3973aed4b5f56d4d4ae2c85dbda2d84f70c4e4ad68f923f2262558e180ef76",
+      "size": 3200,
+      "name": "flow_lm.flow_net.res_blocks.2.adaLN_modulation.1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:1d4638059f7fe619de7cded5195d1a9abdd71ccb5017c9933998a88155142f5d",
+      "size": 1573000,
+      "name": "flow_lm.flow_net.res_blocks.2.adaLN_modulation.1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:6772242ec57e7df80ac7f0aed436b2bb5dc76a12a7624fbae45ed9eac85c0903",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.2.in_ln.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:4f3a01a896dcd533a567b95e84fb71aec46755859f534bb3f263ddce8f95ec17",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.2.in_ln.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:b2be7a0c313127c3229c87f55d8b538eddbbd42d6b889ad6643454a7f32f5669",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.2.mlp.0.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:2667c45e12da4223d1c010abed2fa36c7b4b2e29f6b7633f3e3bd9b3a8053347",
+      "size": 524408,
+      "name": "flow_lm.flow_net.res_blocks.2.mlp.0.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:5fb6907aba61759385c2bdf5241e9b52a658e9bbf45a186b490c4945e2ab19a2",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.2.mlp.2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:a131b7979d0a9f12717df489bf43243782624628acbfa97e7910314f4e3ada82",
+      "size": 524408,
+      "name": "flow_lm.flow_net.res_blocks.2.mlp.2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:2d6f4931b8d836fdcd8d77a8da7c170f817178f6911b33fa08953be8b47c58ac",
+      "size": 3200,
+      "name": "flow_lm.flow_net.res_blocks.3.adaLN_modulation.1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:af672e573c45b16a112271283a35c8b1dfd18dca182912a093baee81a06fde30",
+      "size": 1573000,
+      "name": "flow_lm.flow_net.res_blocks.3.adaLN_modulation.1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:530fb2eb17745fc573154ab869d3913f485a6e3fc1e9cc0d508b52490f1ce877",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.3.in_ln.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:139c8e2510079636c5e943e5b84773fdb557e098023cf0441948cc2d266c7295",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.3.in_ln.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:a08a5e7ca2f3ca9504c5369dc380e9654cfacf5ef1faaa32daa958ce66de4f8f",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.3.mlp.0.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:d2a815367fbfdddfc8b692ea7c88474508f613d8bfe4076321247e8b7e6b0bd6",
+      "size": 524408,
+      "name": "flow_lm.flow_net.res_blocks.3.mlp.0.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:f92a49c69dd45fd706cdad528c04914954c3eb4aa46a27fcfa995851e7a0b07a",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.3.mlp.2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:cb7b1c741a8f150c0affaf1914c6d377fcc6f1a040a563f220c5f4b868a145a3",
+      "size": 524408,
+      "name": "flow_lm.flow_net.res_blocks.3.mlp.2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:5726b130171b634f2b9f74147c3cdb2416bc119e79951d6e0c380bc5db48c27b",
+      "size": 3200,
+      "name": "flow_lm.flow_net.res_blocks.4.adaLN_modulation.1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:e3899c20962ee7ad15053e520bf7569e0f43cece7ec9e8f5d30253ef61e82b46",
+      "size": 1573000,
+      "name": "flow_lm.flow_net.res_blocks.4.adaLN_modulation.1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ef2f85e0a0c11d8d4a14f408c2992424ced76009ada8852752c437562db832eb",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.4.in_ln.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:7df5c9620dcac92857cde709e903eef756b51ae05a1861d87e1fe6238321ee08",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.4.in_ln.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:0f0434f1bda5a2e688623bdda9a9b68edce5324ce143ef5a747d1fca559be7de",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.4.mlp.0.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:41af1141abc9d22dcbf6d06917727b100dcf060abc38a683ca7089d4eb42a71f",
+      "size": 524408,
+      "name": "flow_lm.flow_net.res_blocks.4.mlp.0.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:f2967facee4a57dce90740ea6a401afd343d926e63c299cae7d40194735e35d0",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.4.mlp.2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:fa429436d03b90fdd6b691e85d370bf7ed473db090ad69297e1e116a1e940e3d",
+      "size": 524408,
+      "name": "flow_lm.flow_net.res_blocks.4.mlp.2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:7651ec9d6752e5ad41337ce1fee45ff6b6d1d05876742fe6727ceac9c487f84a",
+      "size": 3200,
+      "name": "flow_lm.flow_net.res_blocks.5.adaLN_modulation.1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:15da9dd0e0c5dc8acca66cc3be2d08ddccbf40997039a7c5d1d0a90eeb69c5c1",
+      "size": 1573000,
+      "name": "flow_lm.flow_net.res_blocks.5.adaLN_modulation.1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:9e559edd353b6953a34b0451f3a8a9e56efb02242f5988efc90e1da752031ca2",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.5.in_ln.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:7a0780cb4178152bf0c36ee844863aa1c32886aee0d43a7202160fdff1af722e",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.5.in_ln.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:8f57c3f87500aa8e5ea500568e2020e09b2966a899c6bf377fc1c6266ba518be",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.5.mlp.0.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:780decaa07549d6ad33bc51534f7d0382b677e1acb1e60149f45a831f9c9618d",
+      "size": 524408,
+      "name": "flow_lm.flow_net.res_blocks.5.mlp.0.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:0eab46f2454b6040ff1b8173886649b746da1f9f39cc9b07b811b7d1bd41a0c7",
+      "size": 1136,
+      "name": "flow_lm.flow_net.res_blocks.5.mlp.2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:cf1c4c41e913d30d15971e2aa0ebffd9da8a0e543d5d8b32dd4ba73d0a554aee",
+      "size": 524408,
+      "name": "flow_lm.flow_net.res_blocks.5.mlp.2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:04af63dcf6b0d334c63d7ffa97738815ae48d803b0a85446c5ed184c97e42b5b",
+      "size": 360,
+      "name": "flow_lm.flow_net.time_embed.0.freqs"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ea56314141452a290e53b429340ec4279dff7a60138239e28a72f198bbf0b622",
+      "size": 1136,
+      "name": "flow_lm.flow_net.time_embed.0.mlp.0.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:0ee0a098b4d403175ecafac3dfeca9262beb84fa7143c1a5352cdb7cc6acb7c7",
+      "size": 262264,
+      "name": "flow_lm.flow_net.time_embed.0.mlp.0.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:595c9c4c4f8bc4856d215bce2a7e90ce7b25476642b110990b05505eb6e3de59",
+      "size": 1136,
+      "name": "flow_lm.flow_net.time_embed.0.mlp.2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:1b55590fb5e2f250480038b9563c47eca4f0abbe98f105c4c3dceddc2b6bab94",
+      "size": 524408,
+      "name": "flow_lm.flow_net.time_embed.0.mlp.2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:9590c50a6497205b7ee829b3a9ee783fc2d278c9a74c998f310ef8728b7f0e76",
+      "size": 1136,
+      "name": "flow_lm.flow_net.time_embed.0.mlp.3.alpha"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:c47c3c96f11321ae92b328fbc9c34530a6d97760211ba133c91116bfcb60f601",
+      "size": 360,
+      "name": "flow_lm.flow_net.time_embed.1.freqs"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:7672c5a144c405b94e20340feb01b768f9f602f0e62be8bde24e39312d226b60",
+      "size": 1136,
+      "name": "flow_lm.flow_net.time_embed.1.mlp.0.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:a141ff77f5241a60d7659007f05d4cd39a2daa4e676d2636a5718915d5aae62d",
+      "size": 262264,
+      "name": "flow_lm.flow_net.time_embed.1.mlp.0.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:e5adc86dc4a579a4507403443c76b6ae79bc8f3e115761dbf6a5ec850f90f4aa",
+      "size": 1136,
+      "name": "flow_lm.flow_net.time_embed.1.mlp.2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:33848f6c2c80f80886ffd2560b113f97867650c526f2f09452ca3084c1baefbe",
+      "size": 524408,
+      "name": "flow_lm.flow_net.time_embed.1.mlp.2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:29a184d13dac82ee72264f8b744526cde41045d916be2187ba77b7b59d18c91c",
+      "size": 1136,
+      "name": "flow_lm.flow_net.time_embed.1.mlp.3.alpha"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:3429a5872a584a92bbbd2dc6cecd45d8ccc90c75156e2bc4403c7704395b14e1",
+      "size": 32872,
+      "name": "flow_lm.input_linear.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:1da1f081bd185b6ea7d0f2db1aaec29945b45506a45da3c08d0b83daa5875c38",
+      "size": 90,
+      "name": "flow_lm.out_eos.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:af35d654808548b93f63a360a5c8c3854e4f0b8ad6af8fb660a1f6636ce09c3f",
+      "size": 1120,
+      "name": "flow_lm.out_eos.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:40fb64596d559b76ac5bc8047b99bf0a7a35f51ae93bc2c0bcfd1d7047c2bf0d",
+      "size": 1112,
+      "name": "flow_lm.out_norm.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:8e791c08e329619cdc7cfacf401963b3a1237ab08c5979eaeaee724239dac7e1",
+      "size": 1120,
+      "name": "flow_lm.out_norm.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:5c70541f565607133ab16d5bdb0bd44e8c68784f3c93046a0253269eaff4267c",
+      "size": 2097272,
+      "name": "flow_lm.transformer.layers.0.linear1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:69ac8d67ce180f4022d120cf5c5ec003fe68d66fbb1ec48b4f14f0c0f97fc075",
+      "size": 2097272,
+      "name": "flow_lm.transformer.layers.0.linear2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:deb466574d21d5bb5e081fa1ebe08539f574dc9ab4365b595aaa4786ecdf6498",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.0.norm1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:0a8b5d294e0d71a7574b952f2dcb0b8c31829a08d250d17e28b21457c7f1b6b9",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.0.norm1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:e478017e1f02b8cb0cac27418b5e90099c3f962068bb359f47a596a71ef59cbc",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.0.norm2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:598486249986286d92e8a6a55930975877b3f1a45bed23cd740909c10b1eea30",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.0.norm2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ea3747e1b04a730c2601231aa7d52332c0ba037ca3601c412f14948c04c9377a",
+      "size": 1572992,
+      "name": "flow_lm.transformer.layers.0.self_attn.in_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:4b21a85a31c0cda43d6a4761e274019245006362fe1b9d88e83fadb84664f9a2",
+      "size": 524416,
+      "name": "flow_lm.transformer.layers.0.self_attn.out_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:49c30e2a3fc8379f047021431de6de8cb243baa9b7dee6edf03aa188758b0991",
+      "size": 2097272,
+      "name": "flow_lm.transformer.layers.1.linear1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:c09128396b6fa0dd59ca38e63a68d8f7a4a285ad612dd8f9ecbc2ad16e226f59",
+      "size": 2097272,
+      "name": "flow_lm.transformer.layers.1.linear2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:5995f67e74583aea6acdd47dbbb77dd647c3774b89a19293b4f20fa27ae3e816",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.1.norm1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ad158f353700b988c8c5b8a380aeade2d22d13087eda481cbaf45a577eceabf5",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.1.norm1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:1f3b025bd6b3236eb9da5e15739b8abf891aeb9ed8ab21bad15b8d8bb56fd714",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.1.norm2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:d3a21b4dfbc83730e1daf9a0acdd7e413b0d8d2deeb3915906ce1f330545f903",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.1.norm2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:f67a49bb6e4a4ca2963bb73e3fdb8756ae3b222e472d4dbbf780b15f5f0749ca",
+      "size": 1572992,
+      "name": "flow_lm.transformer.layers.1.self_attn.in_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:49001c956110810a87f1f6a12c2c05887fcfa379e052c1fc378db45a78c1cc02",
+      "size": 524416,
+      "name": "flow_lm.transformer.layers.1.self_attn.out_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:8ba2370bf6e4309f70f274e4a41ae9b6f807c71ee048ab75d67f2be6c3cf33a4",
+      "size": 2097272,
+      "name": "flow_lm.transformer.layers.2.linear1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:c42adc56899bfdf65320e5f781046343bcb02a2f16e16c537355b6e3f76ce9e6",
+      "size": 2097272,
+      "name": "flow_lm.transformer.layers.2.linear2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:bb7962d33f1e479f1b515e17827536ffa5e190b315a7396cea7b520cce0d13e7",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.2.norm1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:2eb21eb3b5d7f95f09a19cc06c13ef4ad69357b2a168f2c79dc857deaac5ad9b",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.2.norm1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:47a7287b78d0484134b39cdb6a3c611bf514bfee9fca45c0d4c7fc97a873cb37",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.2.norm2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ce54173d02fb9008bc5f05079542f3ca5baaa8ea65fbf7db3e3b8e7eeaf572df",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.2.norm2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:2bcffeeb0f103ae2e0d609cf079e907f157f9bde75e382259110902ba6b22bc3",
+      "size": 1572992,
+      "name": "flow_lm.transformer.layers.2.self_attn.in_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:133c370469322aea98c78ce6562ea56db40d1cd1835e7a7494a53ab66542f7ab",
+      "size": 524416,
+      "name": "flow_lm.transformer.layers.2.self_attn.out_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:8b4b208da8b901e0ff171c17cb73bec646a1a326d682c085f2a9431729a3e123",
+      "size": 2097272,
+      "name": "flow_lm.transformer.layers.3.linear1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:843971f5244dd972fc5660d9de7e1c2b73d84d0f40a7a33cb5720aa950ffe3ae",
+      "size": 2097272,
+      "name": "flow_lm.transformer.layers.3.linear2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:3b44126477cb8e5c7266c79e63695d455c4e90f399ca2ef1b02f5c99776754ae",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.3.norm1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:d4284d6168073a207350c782f117e9c7038c28724147a97408f6da2f146dddbe",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.3.norm1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:4f81068a907198ae04cedf2f9f8cb4ca2597bf5c459c821b1ae0b3ef24cb6863",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.3.norm2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:0af42ac1ab178ae83a22d9ae52ab38b546bff0b7cadbd50fc2a58f7dcba41291",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.3.norm2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:a487526c58283c89e875c6387b45be0fa0a3d2363cae4af73184715a582247b9",
+      "size": 1572992,
+      "name": "flow_lm.transformer.layers.3.self_attn.in_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:b340af46194855f907114234abaa53acaa52dde4420f8d806f0fcb9d7b2545ef",
+      "size": 524416,
+      "name": "flow_lm.transformer.layers.3.self_attn.out_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:7646a1612bc5d4e2d150df2543bee82b9aca87422abfd282b577a390d7fbeb58",
+      "size": 2097272,
+      "name": "flow_lm.transformer.layers.4.linear1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:9d86b100d5216a18caa8c79a5744698391955ca03d3449e6cfcc7a873ff4950a",
+      "size": 2097272,
+      "name": "flow_lm.transformer.layers.4.linear2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:0c4a0173220a0118122b72538a5d78305864e0d616ffe1317f926c5da3dd025b",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.4.norm1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:205a74082d0fdc956b75038349cf1bb659178ce214444f12f52b238eb1e9c2c3",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.4.norm1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:f409a75eb78e57f3fa38999677385cbf8576f348bdd1dc10ad458cb12554f6c1",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.4.norm2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:d6be131672e19c7baaa7be640909a951187b2deec6463418105aa710dbb27a94",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.4.norm2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:55498c838f3559805ce2edb5ce2fe8203f4afa0d5022c69637bea5a8cb5921dc",
+      "size": 1572992,
+      "name": "flow_lm.transformer.layers.4.self_attn.in_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:accc1148a1b6bd8d761242d7f8258e5bd830f593fe94e8066f9fae6af375fada",
+      "size": 524416,
+      "name": "flow_lm.transformer.layers.4.self_attn.out_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:e08bd7d7563b895409dfaf00715e140c1fb2b9b2dae485f9a55ff8bfdbdb0338",
+      "size": 2097272,
+      "name": "flow_lm.transformer.layers.5.linear1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:010cdec1268a68a69794e3cc6edd0b261dd8ecbcc284625ef14e0c211dd9f2a8",
+      "size": 2097272,
+      "name": "flow_lm.transformer.layers.5.linear2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:6265b1d776fa9485b143566df41698dbd2b86be18b959711403eceab5c955985",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.5.norm1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:e3c239fa93ea11f3a147cd051903d362d7373a06958ed1fb1b3a126118dc4a9d",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.5.norm1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:b8c5b196e9f4b1f000cb48bd81ecbad144d50255ff5426276ffbf6e284ac2f41",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.5.norm2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:3ef82e42a965bb53a9d6f32c1161cfd809893aee43b04b69295c4aedb68f37ba",
+      "size": 1136,
+      "name": "flow_lm.transformer.layers.5.norm2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ec54c83bb537ca39fc956303924fadc38259578a17ee5f9effc5872c10e8d439",
+      "size": 1572992,
+      "name": "flow_lm.transformer.layers.5.self_attn.in_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:dc9e90259f04f9dd56cae5d597655e7285c254d3bf813485087616cdf5a2525b",
+      "size": 524416,
+      "name": "flow_lm.transformer.layers.5.self_attn.out_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:558a6e04627ed70ba0face594668a295c1bab707d23eb2626357201df5cb8944",
+      "size": 2144,
+      "name": "mimi.decoder.model.0.conv.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:59adc73ce1665ad96bbca0da513810d0b6de08d6658ecec2210c07fd64b0225b",
+      "size": 7340144,
+      "name": "mimi.decoder.model.0.conv.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:7fc447048a48db3c5a4cf57b87935a7cf3a1c4107532176d00799b0f70957f5b",
+      "size": 100,
+      "name": "mimi.decoder.model.11.conv.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:233970538ed242ccb9e8a7fd3c216dbef89d349c3e25e350689732859ecda25f",
+      "size": 872,
+      "name": "mimi.decoder.model.11.conv.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:896adaea1862707f856ec92330410e219adc5ae43488cf0539cb2f5ac761f016",
+      "size": 1128,
+      "name": "mimi.decoder.model.2.convtr.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:79e2c5c8a0b3f46cca57c5ebaa0bea763d1a75a7b70aa0a86111f393678c6675",
+      "size": 6291568,
+      "name": "mimi.decoder.model.2.convtr.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:cbe50094056119510c3db0bb5b8b17c8ccb20943a9ade635d34b6535ec194ac0",
+      "size": 616,
+      "name": "mimi.decoder.model.3.block.1.conv.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:49abec364ecc7b0e0d6b4ff7df5e2cb446ab88f9112e1f64c917488f1b4ac035",
+      "size": 393336,
+      "name": "mimi.decoder.model.3.block.1.conv.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:2202291290ecb65dd6fd75b99e3c63a25c4d4d37ec93913da5b58fdf97ead84f",
+      "size": 1128,
+      "name": "mimi.decoder.model.3.block.3.conv.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:0c9047d8ca44fb2fac04de9da912cf698ef740451761100579a460e4411ebaf7",
+      "size": 131192,
+      "name": "mimi.decoder.model.3.block.3.conv.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:2112611b8b92a49c49ccf32fd50c92a91f9761ee7d9e9bfed12f0ba161981b73",
+      "size": 616,
+      "name": "mimi.decoder.model.5.convtr.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:c436d14dc8861eb297f0806ab82bc7a0819848178daff4d49cab003db2891cf5",
+      "size": 1310832,
+      "name": "mimi.decoder.model.5.convtr.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:5da7758416680ba380e78b6c4e84da78fc112026842c9d46290e3d33771fb16c",
+      "size": 360,
+      "name": "mimi.decoder.model.6.block.1.conv.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:b6779054ca4770b5492d0228d9812764763fc5bdfed6ffb4628f714c67556851",
+      "size": 98416,
+      "name": "mimi.decoder.model.6.block.1.conv.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:4a97ac4fb23744714238d712c514be9d902834a5488cf9f91604256a041105cc",
+      "size": 616,
+      "name": "mimi.decoder.model.6.block.3.conv.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:4c9610eb41c0fc8bbe43ab2a139a1615b581e3271bbc8a3196178aa1321673a2",
+      "size": 32880,
+      "name": "mimi.decoder.model.6.block.3.conv.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:a1ffbbfc252eccb926a9880909c6fece57fba6024dae85b8ae9fc1e817b0c7b2",
+      "size": 352,
+      "name": "mimi.decoder.model.8.convtr.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:cc66a3806ef9d6a2ae585fcd338c67e3475b957ad157400e4b43735f2ec07180",
+      "size": 262256,
+      "name": "mimi.decoder.model.8.convtr.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:6db3c237eb85a773f5afcbc4117bc75f563c5e0e8dcf7532dd737c77ff744dc6",
+      "size": 232,
+      "name": "mimi.decoder.model.9.block.1.conv.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:c13c9262efa307b6662ed269d8dec8c6045567d38656fefff21a647754eb0481",
+      "size": 24688,
+      "name": "mimi.decoder.model.9.block.1.conv.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:c6bb9f62ea9e8a78ecb6eecd99af5e1692fcf0e6024407fa6bddb0f25fe324e7",
+      "size": 360,
+      "name": "mimi.decoder.model.9.block.3.conv.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:fd597e0751cbb21a90e0045a0bd8dac347d4cc4270de3946e8d0f83d97bc8fed",
+      "size": 8304,
+      "name": "mimi.decoder.model.9.block.3.conv.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:a2b923b717d4bb95ae616fff3140773c04fa0b99f1398a2abb583031c7454b6b",
+      "size": 2184,
+      "name": "mimi.decoder_transformer.transformer.layers.0.layer_scale_1.scale"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:852c1ad8009208d6b027f92671b2bf9b2e72a02e356ce3a4e2e30534d85625d6",
+      "size": 2184,
+      "name": "mimi.decoder_transformer.transformer.layers.0.layer_scale_2.scale"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:5c64b7e4983fa242bcfcabc9b83f652e692c90ca9ef6093645191f1ba2c6d424",
+      "size": 4194440,
+      "name": "mimi.decoder_transformer.transformer.layers.0.linear1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ff9bad833074d0264dc2ad614f09a4491ab84ba4a8d9c55dffffef1bfab55990",
+      "size": 4194440,
+      "name": "mimi.decoder_transformer.transformer.layers.0.linear2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:2e9a41bedd1ac86249e4ebce8d7be5a5ad2c8215cb38061d91907d19b4d74cda",
+      "size": 2176,
+      "name": "mimi.decoder_transformer.transformer.layers.0.norm1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:6f9c6d627e7b67378cc06d2bd858662a524908e76053659d63674d3ee29591e8",
+      "size": 2176,
+      "name": "mimi.decoder_transformer.transformer.layers.0.norm1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:afd4c61bcfee6ab7178198fcdf6b76283b4a34733d8fb82e6c9f36958b74f8fa",
+      "size": 2176,
+      "name": "mimi.decoder_transformer.transformer.layers.0.norm2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:8f6c61989deabea79977c776393490792d95e700834b1dcc8394f7e7bf401d30",
+      "size": 2176,
+      "name": "mimi.decoder_transformer.transformer.layers.0.norm2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ac0340694871880434d9af8e7c60fe81dcaf01bace39a55f50cfed8306c85b5a",
+      "size": 3145872,
+      "name": "mimi.decoder_transformer.transformer.layers.0.self_attn.in_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:6e4f52a310321a18c8de46e42fc07a885f017b181fcbe589fd864f9f97e3d233",
+      "size": 1048720,
+      "name": "mimi.decoder_transformer.transformer.layers.0.self_attn.out_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:47ab6bf556739d661273ef72cee5992684d1bb59af0f981c67f6a82ab798a51b",
+      "size": 2184,
+      "name": "mimi.decoder_transformer.transformer.layers.1.layer_scale_1.scale"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:5e63cea6fec62e187400540cc656f0124085b88454989e83f8a887251c5a5102",
+      "size": 2184,
+      "name": "mimi.decoder_transformer.transformer.layers.1.layer_scale_2.scale"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:c063cb3c8c2e6d15ef49e9cb9c755fdc2c0bcb441e74115ccc4fc5f59d87886e",
+      "size": 4194440,
+      "name": "mimi.decoder_transformer.transformer.layers.1.linear1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:5ed5de6aaedbb2fd7004cbd58254aa0f178009bb581807b61405e0b2ac190b6e",
+      "size": 4194440,
+      "name": "mimi.decoder_transformer.transformer.layers.1.linear2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:fde6c68ca10e1bdc24ac6d7935993f6a757c6c7f54cb56874eac2fba63163f02",
+      "size": 2176,
+      "name": "mimi.decoder_transformer.transformer.layers.1.norm1.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:876ed76d5f67dddc8fab8516e676d2a62d877525fd43a9a5bf8d1825e2af779b",
+      "size": 2176,
+      "name": "mimi.decoder_transformer.transformer.layers.1.norm1.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:6b0218ddbef2d72dc4ffea2569c97e78cfc6ac7996b74db2ab482f712a600894",
+      "size": 2176,
+      "name": "mimi.decoder_transformer.transformer.layers.1.norm2.bias"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:be7412bf0ed5be210e3b0bed247c0c80f7f269189742d0e6835101fa3d0ea0f5",
+      "size": 2176,
+      "name": "mimi.decoder_transformer.transformer.layers.1.norm2.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:65450ad1d70e26ea82baaf813fdc36e1ba2f8a8d8488fd008b080cdab658d812",
+      "size": 3145872,
+      "name": "mimi.decoder_transformer.transformer.layers.1.self_attn.in_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:b53263a9e99a50a5121fec55fbdb2f7b10b707d2b56f51be31e17a104073c522",
+      "size": 1048720,
+      "name": "mimi.decoder_transformer.transformer.layers.1.self_attn.out_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:3c41e5dbf2b97b7bd32a49a8bfa3339eec1a9dcc528ed23226fd95a60544b46d",
+      "size": 65648,
+      "name": "mimi.quantizer.output_proj.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:9d6b6ebe0c66bf5a0281862a25ef6371b70decd44656272708e4c8403d0bd749",
+      "size": 65648,
+      "name": "mimi.upsample.convtr.convtr.weight"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:2832ebf91ec19d1127c33052fb18cc98df038e26f5f4aa7d2af8b9744aafaeb5",
+      "size": 256088,
+      "name": "voices.Alfie"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:12a30c845ece0b961df8462315d0b690c572ea8e9ff0936c5695c5a599433874",
+      "size": 256096,
+      "name": "voices.Azgorath"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:8b9bc43a503974f937b13bb48a7409a6e4470b664a97c30faf2f7e276e1404a5",
+      "size": 256088,
+      "name": "voices.Bryony"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:c93da8d820cb58a092e30a31c16966b4203a0f415cca31af54cc5ac1d3cca81b",
+      "size": 256112,
+      "name": "voices.Captain Silas Blackwater"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:8de257719c07d9291e3dd6bc9799a83d4dc8b24d416b854bf294c87afe8b9845",
+      "size": 256088,
+      "name": "voices.Delia"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:28f57882aa305736698409692aa5c2a0950678a3f23d00b385fa7abc7f559b0f",
+      "size": 256088,
+      "name": "voices.Easton"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:56ab7744d0d772c66e18042076d6e7a02081eee3cef0d03c0331c872892e54c6",
+      "size": 256088,
+      "name": "voices.Edwin"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:79f845265b0a941d42f5321daad30ddc2118a4872ce9e98abe027d09a86eb142",
+      "size": 256096,
+      "name": "voices.Elodie-Rose"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:dc4e9a07ab39047dc825e435fa24ace663a0fdeb46beca9a5ca221385e25bf1c",
+      "size": 256088,
+      "name": "voices.Everly"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:495f646b682bb0e161f9bb565f8996f7cca9ada75539421977626b00380114d5",
+      "size": 256096,
+      "name": "voices.Fairy Godmother"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:431127186c38bee272a82bf29a5bd68c58b5288d6ee9d91cc3394d161e0ce975",
+      "size": 256104,
+      "name": "voices.Fennick the Young Elf"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:fd416b39d9c0d83c41cb0611119e0bebf99a307419c495bcfa7a87790844dfd9",
+      "size": 256088,
+      "name": "voices.Freya"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:a60e7481e3407abc6c811f17774d78ce63cdb46d0c93cd174c7b2e265e09177d",
+      "size": 256096,
+      "name": "voices.Grub the Ogre"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ff2ff39cb27227b3a1205c8260545bcb346cf1edf5806bc816c61aed6b3f4164",
+      "size": 256088,
+      "name": "voices.Hadley"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:29cf8450fb9bff7faea0bf2159bd403fbc5454c2def004883316d6c52d7c888b",
+      "size": 256088,
+      "name": "voices.Harper"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:358e758551bea7ad0b6de7e38eb7105e347433a55c45367f039bb692e8b7cfab",
+      "size": 256088,
+      "name": "voices.Hugh"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:59fd8fe6f44ddeeb0ef0bc5c1ec58d877f9c5600029878aff98f810002cf8572",
+      "size": 256088,
+      "name": "voices.Imogen"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:b80e40db3fdd4dd5f478f0967ebb2e2180a084903c0fd3b168dc3a81dc032914",
+      "size": 256088,
+      "name": "voices.Juniper"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:38aa357736a4ab1cf6c1f7690dfcab5ada02ec37d26ee66ff86b8622e3b67850",
+      "size": 256088,
+      "name": "voices.Lottie"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:3e729db2d2dc76d4fbb90b6af6bb6ab025b666b84391e5c4bb02b24352726cec",
+      "size": 256088,
+      "name": "voices.Maeve"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:ec4de5ee969e901cce16c2fd71d019270ace926a45841a970af8945036fe3377",
+      "size": 256096,
+      "name": "voices.Master Aldric"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:43f31a37aa331595a6d20fcdfdf907632c27ed911fe9841e4d0311d0793afc51",
+      "size": 256088,
+      "name": "voices.Micah"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:6f1287572440d25935beab97908e41c081087121fcfc6847f1662655018fa340",
+      "size": 256088,
+      "name": "voices.Miles"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:bf2ceff12a6668dde5fb4636e7c1e733f19ca28608604284fc65ca2090e2e7cb",
+      "size": 256104,
+      "name": "voices.Morwenna of the Deep"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:06a2d9c4c4430ac9b5e376518397981ec421ee541f8bcf6774cc3fa87e10dffa",
+      "size": 256096,
+      "name": "voices.Old Mortlake"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:596957846d13fe37196e4e7a75673149615137ab67c7185ec8fb28919fbcb90a",
+      "size": 256088,
+      "name": "voices.Pippa"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:5b8f34fcc75e11eecbc51a36ff0b1a2e1b1156d85638d665f44d53075c373eab",
+      "size": 256088,
+      "name": "voices.Preston"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:d2dd7988a3c767ea1f904d58c0c7bdff2b27b0597ee72c0ff4b503fbde87ef67",
+      "size": 256088,
+      "name": "voices.Russell"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:f1e46f1245d166c32b4f958c46c94ed9aa438439e5925d921762cfd9120f8b54",
+      "size": 256096,
+      "name": "voices.Sir Bramwell"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:950531193e222a07ddc356294474d1c05cf050c75a40d8080d295f616c026581",
+      "size": 256088,
+      "name": "voices.Spencer"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:69f03a56d29c95a7ee7d8b8f7ee8883d9f188009078c5850c5c041a0cf8c8c7a",
+      "size": 256088,
+      "name": "voices.Teddy"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:3bfe6617819ed37595d02464c1a51a7dde6c10d6844a2045d0d5f086c0ea0a65",
+      "size": 256096,
+      "name": "voices.The Snow Queen"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:03c5e0c9e463c6b69f13eb03b626e2c97f7b4e31d6f4c55321115b966fc2931c",
+      "size": 256112,
+      "name": "voices.The Thing Under the Stairs"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:44cc13ac51cbe7e9d5bbe2d3c72d57a98b841a29e1a06a7233122ca0c87f90c8",
+      "size": 256088,
+      "name": "voices.Toby"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:38d3b61b520ab6ebca37d355251395ab5852dd01c3b7ddc40e909e32037fca01",
+      "size": 256088,
+      "name": "voices.Trevor"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:05920fd373020a38a7da16f0e70172e679d44c72ff215218c7dc0e7327841fab",
+      "size": 256104,
+      "name": "voices.Vyrmathrax the Ancient"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:fdf50f4597319ed8fcbaf2807fc65054414b90e6bd537a9578f42b854c57a969",
+      "size": 256088,
+      "name": "voices.Zoey"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.tensor",
+      "digest": "sha256:605208a11cf4f6461ed8ea3e0f25ef99e0e0be0f51758f58b6d632de4146e0c6",
+      "size": 256088,
+      "name": "voices.default"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.json",
+      "digest": "sha256:b5d0f88353638370d94035b7d73d7d6577c0554d78f8d7ecfd40490aae39ae85",
+      "size": 4634,
+      "name": "config.json"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.json",
+      "digest": "sha256:ffb086e8f531b10a43bfd17a56069f90b649171a55aae98b5e9a28c8411cffc0",
+      "size": 220,
+      "name": "generation_config.json"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.json",
+      "digest": "sha256:691a00068fa7b989f2f3e5ae5daa2d1a5bb319f2d5360deafcfb19a8bb6e7936",
+      "size": 277967,
+      "name": "tokenizer.json"
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.license",
+      "digest": "sha256:58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+      "size": 11357
+    },
+    {
+      "mediaType": "application/vnd.ollama.image.license",
+      "digest": "sha256:79d95136ba8e76fd0ec048ba313e4182413ffe040aa896c5e6ea741263059273",
+      "size": 11487
+    },
+    {
+      "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+      "digest": "sha256:58f58601e4e83c6d5c06f87ca91071e0a9acfd6d169515fd8eb3da27965b990e",
+      "size": 45108
+    }
+  ],
+  "runner": "mlx",
+  "format": "safetensors"
+}

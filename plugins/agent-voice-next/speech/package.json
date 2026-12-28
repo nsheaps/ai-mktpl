@@ -1,0 +1,16 @@
+{
+  "name": "@nsheaps/agent-voice-speech",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.4",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "transcribe-cpp": "0.6.0"
+  }
+}

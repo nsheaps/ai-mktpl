@@ -1,0 +1,7 @@
+[
+  {
+    "name": "agent-voice-channel",
+    "command": "exec /bin/sh \"${CLAUDE_PLUGIN_ROOT}/session/bun.sh\" \"${CLAUDE_PLUGIN_ROOT}/session/watch.ts\"",
+    "description": "agent-voice-channel"
+  }
+]
