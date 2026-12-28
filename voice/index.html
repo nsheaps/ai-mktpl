@@ -9,22 +9,19 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="page-version" content="1.1.12" />
+    <meta name="page-version" content="1.1.14" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' wss: ws://127.0.0.1:* ws://localhost:*; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'"
     />
     <title>Voice call</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="style.css?v=1.1.12" />
-    <script type="module" src="app.js?v=1.1.12"></script>
+    <link rel="stylesheet" href="style.css?v=1.1.14" />
+    <script type="module" src="app.js?v=1.1.14"></script>
   </head>
   <body>
     <header>
-      <div class="about"></div>
-      <p id="status" role="status"></p>
-      <p id="now-said" class="only-said" role="status"></p>
-      <div class="menu">
+      <div class="start">
         <button
           id="menu-button"
           type="button"
@@ -32,11 +29,37 @@
           aria-expanded="false"
           aria-label="Menu"
         >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="to-open" d="M4 7h16M4 12h16M4 17h16" />
+            <path class="to-close" d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+        <div id="menu" role="menu" aria-label="Menu" hidden>
+          <button type="button" role="menuitem" data-view="chat">Chat</button>
+          <button type="button" role="menuitem" data-view="tasks">
+            Tasks <span id="menu-waits"></span>
+          </button>
+          <button type="button" role="menuitem" data-tab="debug">Debug</button>
+          <button type="button" role="menuitem" data-tab="settings">Settings</button>
+          <p id="version-line" role="none">Version <span id="version">1.1.14</span></p>
+        </div>
+        <div class="veil"></div>
+        <div class="about"></div>
+      </div>
+      <p id="status" role="status"></p>
+      <p id="now-said" class="only-said" role="status"></p>
+      <div class="menu">
+        <button
+          id="call-menu-button"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label="This call"
+          hidden
+        >
           ⋮
         </button>
-        <div id="menu" role="menu" hidden>
-          <button type="button" role="menuitem" data-tab="settings">Settings</button>
-          <button type="button" role="menuitem" data-tab="debug">Debug</button>
+        <div id="call-menu" role="menu" aria-label="This call" hidden>
           <button
             id="chat-switch"
             type="button"
@@ -47,7 +70,9 @@
             <span id="chat-name">Chat only</span>
             <span id="chat-hint" class="hint" aria-hidden="true">No sound, microphone off</span>
           </button>
-          <p id="version-line" role="none">Version <span id="version">1.1.12</span></p>
+          <button id="push-offer" type="button" role="menuitemcheckbox" aria-checked="false">
+            Push-to-talk button
+          </button>
         </div>
       </div>
     </header>
@@ -221,119 +246,215 @@
       </div>
     </main>
 
-    <dialog id="window" aria-labelledby="window-title">
-      <h2 id="window-title">Settings and debug</h2>
+    <dialog id="window" data-ds-look="" data-ds-sections="list" aria-labelledby="window-title">
+      <button class="ds-sections-back" type="button" aria-label="Back to all settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <h2 id="window-title">
+        <span class="ds-sections-all">Settings</span><span class="ds-sections-at"></span>
+      </h2>
       <div class="content">
-        <div class="window">
-          <div class="tabs" role="tablist" aria-orientation="vertical">
-            <button id="tab-settings" type="button" role="tab" aria-controls="settings">
-              Settings
+        <div id="settings" class="ds-sections-cols">
+          <nav class="ds-sections-list" aria-label="Sections">
+            <button id="to-voice" class="ds-sections-item" type="button" data-section="voice-page">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"
+                /></svg
+              ><span>Voice</span>
             </button>
-            <button id="tab-debug" type="button" role="tab" aria-controls="debug">Debug</button>
-          </div>
-          <div id="settings" role="tabpanel" aria-labelledby="tab-settings">
-            <label>Your name <input id="settings-name" maxlength="60" /></label>
-            <p class="hint">A new name counts from the next call on.</p>
-            <label
-              >Microphone
-              <select id="choose-microphone"></select
-            ></label>
-            <p class="hint" id="same-device" hidden>
-              The sound usually comes from the same device.
-            </p>
-            <label hidden
-              >Loudspeaker
-              <select id="choose-speaker"></select
-            ></label>
-            <label class="switch">
-              <span>Push to talk</span>
-              <input id="push" type="checkbox" role="switch" />
-            </label>
-            <p class="hint">Hold the button or the space bar while you talk.</p>
-            <label class="switch">
-              <span>Sounds</span>
-              <input id="sounds" type="checkbox" role="switch" />
-            </label>
-            <p class="hint">
-              Short tones when somebody comes or leaves, when the connection is lost or back, and
-              when the call ends. Also when the session has taken your words, every 4 seconds while
-              it works, when it needs you, and when you mute or unmute.
-            </p>
-            <label class="switch" hidden>
-              <span>Keep the call going in the background</span>
-              <input id="background" type="checkbox" role="switch" />
-            </label>
-            <p class="hint" hidden>
-              Makes a very faint sound every 20 seconds while another app is in front or the screen
-              is off, so that the phone doesn't pause this page.
-            </p>
-            <label class="switch" hidden>
-              <span>Microphone only while you talk</span>
-              <input id="release" type="checkbox" role="switch" />
-            </label>
-            <p class="hint" hidden>
-              Your keyboard's dictation works, and the headset saves power. With the screen off,
-              replies may stop.
-            </p>
-            <label class="switch">
-              <span>Always show the words said</span>
-              <input id="words" type="checkbox" role="switch" />
-            </label>
-            <p class="hint">
-              Off: a loudspeaker at a reply shows what was said aloud. Where you cut in is always
-              shown.
-            </p>
-            <label class="switch">
-              <span>Show replies I talked over</span>
-              <input id="unheard" type="checkbox" role="switch" />
-            </label>
-            <p class="hint">
-              They were never said, because you went on talking. They are marked with "not heard".
-            </p>
-            <label
-              >Animation speed
-              <select id="motion">
-                <option value="slowest">Slowest</option>
-                <option value="slower">Slower</option>
-                <option value="normal">Normal</option>
-                <option value="faster">Faster</option>
-                <option value="fastest">Fastest</option>
-              </select></label
+            <button
+              id="to-recognition"
+              class="ds-sections-item"
+              type="button"
+              data-section="recognition-page"
             >
-            <p class="hint">For example how the chat moves to its end when you send a message.</p>
-            <label class="switch">
-              <span>Update by itself</span>
-              <input id="update-switch" type="checkbox" role="switch" />
-            </label>
-            <p class="hint">
-              Reloads for a new version in a quiet moment and comes back into the call.
-            </p>
-            <p class="hint"><a href="licenses.txt" target="_blank" rel="noreferrer">Licenses</a></p>
-          </div>
-          <div id="debug" role="tabpanel" aria-labelledby="tab-debug" hidden>
-            <button id="copy-facts" type="button">Copy all</button>
-            <button id="write-seen" type="button">Put background lines into the message</button>
-            <span id="copied" role="status"></span>
-            <label for="sound-try"
-              >Sound try, for a voice that gets quiet while the phone sleeps</label
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5h16v2H4zm0 4h16v2H4zm0 4h10v2H4zm0 4h7v2H4z" /></svg
+              ><span>Speech recognition</span>
+            </button>
+            <button
+              id="to-microphone"
+              class="ds-sections-item"
+              type="button"
+              data-section="microphone-page"
             >
-            <select id="sound-try" autocomplete="off" aria-describedby="sound-try-hint">
-              <option value="none" selected>As always</option>
-              <option value="media">With a media file: stops music, perhaps navigation</option>
-              <option value="media-release">
-                The same, and the microphone only while you talk: stops music, perhaps navigation
-              </option>
-              <option value="raw">Microphone without processing</option>
-            </select>
-            <p id="sound-try-hint" class="hint">
-              It counts until the page reloads, also by itself; then it is "As always" again. With a
-              media file, music in other apps stops for the whole call, and navigation may, too. If
-              the microphone is only open while you talk, your first word can be lost. Without
-              processing, the session can hear itself from a loudspeaker.
-            </p>
-            <p class="hint">The copy holds no names, codes, addresses or spoken words.</p>
-            <div id="facts"></div>
+              <svg class="ds-icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false">
+                <path
+                  d="M480-400q-50 0-85-35t-35-85v-240q0-50 35-85t85-35q50 0 85 35t35 85v240q0 50-35 85t-85 35Zm-40 280v-123q-104-14-172-93t-68-184h80q0 83 58.5 141.5T480-320q83 0 141.5-58.5T680-520h80q0 105-68 184t-172 93v123h-80Z"
+                /></svg
+              ><span>Microphone and speaker</span>
+            </button>
+            <button
+              id="to-talking"
+              class="ds-sections-item"
+              type="button"
+              data-section="talking-page"
+            >
+              <svg class="ds-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  d="M12 11a2.5 2.5 0 0 0 2.5-2.5v-5a2.5 2.5 0 0 0-5 0v5A2.5 2.5 0 0 0 12 11zm4.5-2.5a4.5 4.5 0 0 1-9 0H6a6 6 0 0 0 5.2 5.9V17h1.6v-2.6A6 6 0 0 0 18 8.5zM4 18.5h16a1.5 1.5 0 0 1 0 3H4a1.5 1.5 0 0 1 0-3z"
+                /></svg
+              ><span>Talking</span>
+            </button>
+            <button id="to-chat" class="ds-sections-item" type="button" data-section="chat-page">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"
+                /></svg
+              ><span>Chat</span>
+            </button>
+            <button
+              id="to-general"
+              class="ds-sections-item"
+              type="button"
+              data-section="general-page"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"
+                /></svg
+              ><span>General</span>
+            </button>
+          </nav>
+          <div class="ds-sections-body">
+            <section id="voice-page" aria-labelledby="to-voice">
+              <h3 class="ds-sections-name">Voice</h3>
+              <p>The voice in which the agent speaks to you.</p>
+              <p class="why" id="voice-why"></p>
+              <div id="voice-mac"></div>
+            </section>
+            <section id="recognition-page" aria-labelledby="to-recognition" hidden>
+              <h3 class="ds-sections-name">Speech recognition</h3>
+              <p>Turns what you say into text for the agent.</p>
+              <p class="why" id="recognition-why"></p>
+              <div id="recognition-mac"></div>
+            </section>
+            <section id="microphone-page" aria-labelledby="to-microphone" hidden>
+              <h3 class="ds-sections-name">Microphone and speaker</h3>
+
+              <label
+                >Microphone
+                <select id="choose-microphone"></select
+              ></label>
+              <p class="hint" id="same-device" hidden>
+                The sound usually comes from the same device.
+              </p>
+              <label hidden
+                >Speaker
+                <select id="choose-speaker"></select
+              ></label>
+              <p class="hint">Only for this device.</p>
+              <p class="why" id="microphone-why"></p>
+              <div id="microphone-mac"></div>
+              <label class="switch" hidden>
+                <span>Microphone only while you talk</span>
+                <input id="release" type="checkbox" role="switch" />
+              </label>
+              <p class="hint" hidden>
+                Your keyboard's dictation works, and the headset saves power. With the screen off,
+                replies may stop.
+              </p>
+            </section>
+            <section id="talking-page" aria-labelledby="to-talking" hidden>
+              <h3 class="ds-sections-name">Talking</h3>
+              <label class="switch"
+                ><span>Push to talk</span><input id="push" type="checkbox" role="switch"
+              /></label>
+              <p class="hint">
+                Hold the button or the space bar while you talk. Only for this device.
+              </p>
+              <p class="why" id="talking-why"></p>
+              <div id="talking-mac"></div>
+            </section>
+            <section id="chat-page" aria-labelledby="to-chat" hidden>
+              <h3 class="ds-sections-name">Chat</h3>
+
+              <label class="switch">
+                <span>Always show the words said</span>
+                <input id="words" type="checkbox" role="switch" />
+              </label>
+              <p class="hint">
+                Off: a speaker at a reply shows what was said aloud. Where you cut in is always
+                shown.
+              </p>
+              <label class="switch">
+                <span>Show replies I talked over</span>
+                <input id="unheard" type="checkbox" role="switch" />
+              </label>
+              <p class="hint">
+                They were never said, because you went on talking. They are marked with "not heard".
+              </p>
+            </section>
+            <section id="general-page" aria-labelledby="to-general" hidden>
+              <h3 class="ds-sections-name">General</h3>
+
+              <label>Your name <input id="settings-name" maxlength="60" /></label>
+              <p class="hint">A new name counts from the next call on.</p>
+              <label class="switch">
+                <span>Sounds</span>
+                <input id="sounds" type="checkbox" role="switch" />
+              </label>
+              <p class="hint">
+                Short tones when somebody comes or leaves, when the connection is lost or back, and
+                when the call ends. Also when the agent has taken your words, every 4 seconds while
+                it works, when it needs you, and when you mute or unmute.
+              </p>
+              <label class="switch" hidden>
+                <span>Keep the call going in the background</span>
+                <input id="background" type="checkbox" role="switch" />
+              </label>
+              <p class="hint" hidden>
+                Makes a very faint sound every 20 seconds while another app is in front or the
+                screen is off, so that the phone doesn't pause this page.
+              </p>
+              <label
+                >Animation speed
+                <select id="motion">
+                  <option value="slowest">Slowest</option>
+                  <option value="slower">Slower</option>
+                  <option value="normal">Normal</option>
+                  <option value="faster">Faster</option>
+                  <option value="fastest">Fastest</option>
+                </select></label
+              >
+              <p class="hint">For example how the chat moves to its end when you send a message.</p>
+              <label class="switch">
+                <span>Update by itself</span>
+                <input id="update-switch" type="checkbox" role="switch" />
+              </label>
+              <p class="hint">
+                Reloads for a new version in a quiet moment and comes back into the call.
+              </p>
+              <p class="hint">
+                <a href="licenses.txt" target="_blank" rel="noreferrer">Licenses</a>
+              </p>
+            </section>
           </div>
+        </div>
+        <div id="debug" hidden>
+          <button id="copy-facts" type="button">Copy all</button>
+          <button id="write-seen" type="button">Put background lines into the message</button>
+          <span id="copied" role="status"></span>
+          <label for="sound-try"
+            >Sound try, for a voice that gets quiet while the phone sleeps</label
+          >
+          <select id="sound-try" autocomplete="off" aria-describedby="sound-try-hint">
+            <option value="none" selected>As always</option>
+            <option value="media">With a media file: stops music, perhaps navigation</option>
+            <option value="media-release">
+              The same, and the microphone only while you talk: stops music, perhaps navigation
+            </option>
+            <option value="raw">Microphone without processing</option>
+          </select>
+          <p id="sound-try-hint" class="hint">
+            It counts until the page reloads, also by itself; then it is "As always" again. With a
+            media file, music in other apps stops for the whole call, and navigation may, too. If
+            the microphone is only open while you talk, your first word can be lost. Without
+            processing, the agent can hear itself from a speaker.
+          </p>
+          <p class="hint">The copy holds no names, codes, addresses or spoken words.</p>
+          <div id="facts"></div>
         </div>
       </div>
       <button class="close" type="button" aria-label="Close">×</button>
