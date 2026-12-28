@@ -7,6 +7,7 @@
 //                      or it takes the user's port
 //   AGENT_COMMS_SPEED  the hub's clock runs so many times faster; for tests
 //   AGENT_COMMS_LISTEN_MINUTES  so long it goes on listening once the session is gone: 0 to 30, else 5
+//   AGENT_COMMS_MESSAGES_BETWEEN, AGENT_COMMS_MESSAGES_TO_ONE  so many messages an hour, else 60 and 240
 //   AGENT_COMMS_FINISHED_MS  so long the user must be quiet before the session gets their words; 0: at once
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -20,6 +21,8 @@ const link = process.env.AGENT_COMMS_LINK || join(plugin, "link", "mac", "main.t
 const finished = process.env.AGENT_COMMS_FINISHED_MS;
 const listen = process.env.AGENT_COMMS_LISTEN_MINUTES;
 const page = pageCommand(plugin, folder(), process.env.AGENT_COMMS_PAGE);
+const between = process.env.AGENT_COMMS_MESSAGES_BETWEEN;
+const toOne = process.env.AGENT_COMMS_MESSAGES_TO_ONE;
 const started = Date.now();
 
 // Before the start, since that opens the socket at once: a signal without a handler just kills the hub.
@@ -42,6 +45,8 @@ const starting = Hub.start({
     ? { link: [process.execPath, "--no-install", link] }
     : {}),
   ...(page ? { page } : {}),
+  ...(between ? { messagesBetween: between } : {}),
+  ...(toOne ? { messagesToOne: toOne } : {}),
   ended: () => process.exit(0),
 });
 

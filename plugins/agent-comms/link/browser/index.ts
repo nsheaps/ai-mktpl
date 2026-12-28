@@ -84,6 +84,8 @@ export interface Link {
 export interface LinkOptions {
   brokers?: string[];
   stun?: string[];
+  /** In place of the keys for a call. */
+  keys?: (code: string) => Promise<Keys>;
   /** Stays the same through a reload; `tabPageId` gives one. */
   page: string;
   timing?: Partial<Timing & Steps>;
@@ -259,7 +261,7 @@ class BrowserLink implements Link {
     this.setState("searching");
     this.tellJoining();
     void this.askPermission();
-    const keys = await keysFromCode(code);
+    const keys = await (this.options.keys ?? keysFromCode)(code);
     if (run !== this.run) return;
     this.keys = keys;
     this.meeting = openMeeting({

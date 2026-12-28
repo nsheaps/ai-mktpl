@@ -4,6 +4,9 @@
 import type { Frame } from "./frames";
 import type { LinesFile } from "./lines-file";
 
+/** So long a message waits for its receiver. */
+export const MESSAGE_WAITS_MS = 24 * 60 * 60 * 1000;
+
 export interface Item {
   key: string;
   at: number;
@@ -52,7 +55,7 @@ export class Outbox {
   }
 
   /** `once` goes into the same line, so that a kill can't separate the frame from what makes it known. */
-  add(key: string, at: number, frame: Frame, to?: string, once?: string): Item {
+  add(key: string, at: number, frame: Frame, to?: string, once?: string | object): Item {
     const item: Item = { key, at, frame, sent: false, ...(to ? { to } : {}) };
     this.file.add({ op: "add", key, at, frame, to, once });
     this.items.set(key, item);

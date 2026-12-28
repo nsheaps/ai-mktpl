@@ -2,6 +2,7 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { fits, type Frame, type Timing, tooLarge } from "../common/channel";
+import { ComputerLink } from "./computer";
 import { HubConnection } from "./hub";
 import { MacLink } from "./link";
 import { openLog } from "./log";
@@ -47,6 +48,13 @@ export function run(options: RunOptions = {}): { stop: () => void } {
   const log = openLog(base);
   const calls = new Map<string, Call>();
   const told = new Set<string>();
+
+  const computer = new ComputerLink({
+    ...{ brokers, stun, timing: options.timing, log },
+    here: (here, who) => hub.send({ v: 1, type: "computer.here", here, ...(who ? { who } : {}) }),
+    frame: (frame) => hub.send({ v: 1, type: "computer.got", frame }),
+    how: (how) => hub.send({ v: 1, type: "computer.how", how }),
+  });
 
   const hub = new HubConnection(join(base, "run", "hub.sock"), VERSION, {
     ready: () => {
@@ -122,7 +130,16 @@ export function run(options: RunOptions = {}): { stop: () => void } {
 
   function fromHub(frame: Frame): void {
     const call = typeof frame.call === "string" ? frame.call : undefined;
-    if (frame.type === "link.listen") {
+    if (frame.type === "computer.open") {
+      const only = typeof frame.only === "string" ? frame.only : undefined;
+      computer.open(String(frame.code), frame.made === true, String(frame.id), only);
+    } else if (frame.type === "computer.only") {
+      computer.belongsTo(String(frame.only));
+    } else if (frame.type === "computer.send") {
+      computer.send(frame.frame as Frame);
+    } else if (frame.type === "computer.close") {
+      computer.close();
+    } else if (frame.type === "link.listen") {
       if (call && typeof frame.code === "string") listen(call, frame.code);
     } else if (frame.type === "link.stop") {
       if (!call) return;
@@ -152,6 +169,7 @@ export function run(options: RunOptions = {}): { stop: () => void } {
     clearInterval(alone);
     for (const { link } of calls.values()) link.stop();
     calls.clear();
+    computer.close();
     hub.close();
     log("ended");
     if (code !== undefined) (options.exit ?? process.exit)(code);

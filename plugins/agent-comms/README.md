@@ -24,6 +24,19 @@ It needs a Mac, [Bun](https://bun.sh) 1.4.0 or later and Claude Code 2.1.296 or 
 
 Then start a new session. Messages between sessions work at once and need nothing else. For calls, install agent-voice as well; its setup brings the packages for the connection.
 
+## Another computer
+
+Sessions on two of your computers can write to each other. Both need this plugin, and the packages for the connection, which the setup of agent-voice brings. If the two versions don't fit together, `status` says which one to update.
+
+1. Tell a session: "join for the other computer". It gives you a command for your own terminal. No session gets to see the code.
+2. Run it with `new`. It shows a code once.
+3. On the other computer, do the same with `join` and type the code there.
+4. `status` says whether the two are connected, and if not, why. `leave` ends it; run it on both.
+
+Each session has to join by itself; the others stay unseen. With a new code each has to join again. A code is for these two computers only.
+
+The code lies in `computer.json` in the data folder. Other accounts on the computer can't read it, but every program under your account can, and backups contain it. Whoever has the code can pose as your other computer. If that may have happened, run `leave` on both computers and make a new one.
+
 ## Settings
 
 All are variables, and all are optional. Set them where every session gets them, for example under `env` in `~/.claude/settings.json`, except `AGENT_COMMS_BUN`. The background program takes them from the session that starts it, so a change counts from its next start.
@@ -35,6 +48,8 @@ All are variables, and all are optional. Set them where every session gets them,
 | `AGENT_COMMS_LISTEN_MINUTES`              | If the session drops out of a call, the page goes on listening for so many minutes, and the session gets the words when it is back. 5 if it isn't set, 0 to 30. Anything else counts as 5 and is noted in the log                                                                            |
 | `AGENT_COMMS_PAGE`                        | Another port for the page on this computer, in place of 28417. `none` turns that page off                                                                                                                                                                                                    |
 | `AGENT_COMMS_BUN`                         | The whole path of another Bun, for both plugins, if the installed one is too old and can't be updated. If it isn't set, the first `bun` in the `PATH` counts. **Set this one in the environment that you start Claude Code from;** whether `env` in the settings is enough hasn't been tried |
+| `AGENT_COMMS_MESSAGES_BETWEEN`            | So many messages may go between two sessions in an hour, both directions together. 60 if it isn't set. The next one is refused, and the sender is told from when it works again. Anything but a whole number from 1 on is noted in the log and counts as not set                             |
+| `AGENT_COMMS_MESSAGES_TO_ONE`             | The same for all messages to one session together. 240 if it isn't set                                                                                                                                                                                                                       |
 | `AGENT_COMMS_BROKERS`, `AGENT_COMMS_STUN` | Other servers for connecting, see [link/README.md](link/README.md)                                                                                                                                                                                                                           |
 
 ## The page

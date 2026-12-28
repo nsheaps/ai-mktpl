@@ -140,6 +140,7 @@ export class Member {
   }
 
   private take(f: Frame) {
+    if (f.type === "session.parted") return this.log.write({ ev: "parted" });
     if (f.type !== "message.state" || typeof f.message !== "string") return;
     // During a change the hub tells both connections.
     const what = `${f.message} ${f.state}`;
@@ -152,6 +153,10 @@ export class Member {
     if (f.state === "expired") {
       const { message, to, name } = f;
       this.log.write({ ev: "expired", frame: { message, to, name } });
+    }
+    if (f.state === "refused") {
+      const { message, to, text, unsure } = f;
+      this.log.write({ ev: "undelivered", frame: { message, to, text, unsure } });
     }
     this.pending.delete(f.message);
   }

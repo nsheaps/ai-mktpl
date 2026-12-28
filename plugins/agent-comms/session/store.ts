@@ -106,10 +106,15 @@ export function unmarkLeft(sessionId: string) {
 }
 
 export function hasLeft(sessionId: string, now = Date.now()): boolean {
+  return now - leftAt(sessionId) < LEFT_FOR_MS;
+}
+
+/** When, or -Infinity. The hub looks too: it may not have run when the session left. */
+export function leftAt(sessionId: string): number {
   try {
-    return now - statSync(leftFile(sessionId)).mtimeMs < LEFT_FOR_MS;
+    return statSync(leftFile(sessionId)).mtimeMs;
   } catch {
-    return false;
+    return -Infinity;
   }
 }
 

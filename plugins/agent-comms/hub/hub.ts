@@ -20,8 +20,10 @@ import {
   text,
   whole,
 } from "./frames";
+import { Computer } from "./computer";
 import { newestOnDisk } from "./history";
 import { Hung } from "./hung";
+import { Limits, most } from "./limits";
 import { LinesFile } from "./lines-file";
 import { lock } from "./lock";
 import { LISTEN_MS, listenMs } from "./listen";
@@ -36,13 +38,15 @@ import { type OwnVersion, type Version, versionOf } from "./versions";
 export const KEEP_CALL_MS = 7 * 24 * 60 * 60 * 1000;
 export const IDLE_MS = 10 * 60 * 1000;
 const CALL_ID = /^c-[0-9a-f]{16}$/;
+/** What this hub can do beyond the first version, by the names of the interfaces. */
+const CAN = ["message.key"];
 const TIDY_MS = 60 * 60 * 1000;
 /** A connection that takes nothing for so many bytes is closed, so that it can't fill the memory. */
 const MOST_WAITING_BYTES = 64 * 1024 * 1024;
 /** macOS allows no longer path for a socket. */
 const LONGEST_SOCKET_PATH = 103;
 
-type Role = "session" | WatchRole | "hook" | "link" | "speech" | "restart";
+type Role = "session" | WatchRole | "hook" | "link" | "speech" | "restart" | "status";
 
 /** What each role may send. Everything with a page comes from whoever has the code, so that list is short. */
 const ALLOWED: Record<Role, string[]> = {
@@ -59,6 +63,7 @@ const ALLOWED: Record<Role, string[]> = {
     "history.add",
     "history.get",
     "message.send",
+    "session.share",
     "who",
   ],
   watch: ["ack", "restart.told"],
@@ -76,6 +81,9 @@ const ALLOWED: Record<Role, string[]> = {
     "typed",
     "history.get",
     "task.comment",
+    "computer.here",
+    "computer.got",
+    "computer.how",
   ],
   speech: [
     "heard.sound",
@@ -88,9 +96,11 @@ const ALLOWED: Record<Role, string[]> = {
     "speech.state",
   ],
   restart: ["restart.begin", "restart.back", "restart.cancel"],
+  /** The user's program for the other computer. */
+  status: ["computer.status"],
 };
 /** These don't belong to one session. */
-const WITHOUT_SESSION: Role[] = ["link", "speech", "restart"];
+const WITHOUT_SESSION: Role[] = ["link", "speech", "restart", "status"];
 const KNOWN = new Set(Object.values(ALLOWED).flat());
 
 /** So many characters of the name of an engine or a voice are passed on. */
@@ -166,6 +176,9 @@ export interface Options {
   finishedMs?: number;
   /** In place of `LISTEN_MS`: minutes, as the user has written them. */
   listenMinutes?: string;
+  /** In place of `BETWEEN` and `TO_ONE`, as the user has written them. */
+  messagesBetween?: string;
+  messagesToOne?: string;
   /** Command of the link, or nothing to run without one. */
   link?: string[];
   /** Command of the page on this computer, or nothing to run without one. */
@@ -201,6 +214,7 @@ export class Hub {
   /** When speech last sent anything. */
   private speechAt = 0;
   private readonly around: Around;
+  private readonly computer: Computer;
 
   /** Returns nothing if another hub is running already. */
   static async start(options: Options): Promise<Hub | undefined> {
@@ -225,10 +239,13 @@ export class Hub {
       this.now,
       this.log,
       this.boot,
+      this.limits(),
     );
     this.parts = new Parts(folder, this.now, this.log, () => this.showAll());
     if (options.page)
       this.ownPage = new OwnPage(options.page, this.log, (code) => this.hasCode(code));
+    this.computer = this.toComputer(folder);
+    this.sessions.connectTo(this.computer);
     const { listenMinutes } = options;
     const listen = listenMinutes === undefined ? undefined : listenMs(listenMinutes);
     if (listenMinutes !== undefined && listen === undefined)
@@ -347,6 +364,7 @@ export class Hub {
     if (frame.group !== undefined && frame.group !== "main")
       throw new Refusal("bad-frame", "There is no such group.");
     if (connection.role === "link") return this.fromLink(connection, frame, type);
+    if (connection.role === "status") return connection.answer(frame, this.computer.status());
     if (connection.role === "speech") return this.fromSpeech(frame, type);
     if (connection.role === "restart") return this.restart(connection, frame, type);
     if (type === "restart.told") {
@@ -380,6 +398,7 @@ export class Hub {
     connection.answer(frame, {
       hub: this.options.version,
       boot: this.boot,
+      can: CAN,
       ...(connection.session ? { session: connection.session.address } : {}),
     });
     const { session } = connection;
@@ -387,6 +406,8 @@ export class Hub {
       // What the process before was doing says nothing about this one.
       if (session.tools.size === 0) session.state = undefined;
       session.tools.add(connection);
+      this.computer.isBack(session.address);
+      this.sessions.tellParted(session);
     }
     if (session && (role === "watch" || role === "watch.messages"))
       this.watchHere(session, { connection, role });
@@ -412,6 +433,7 @@ export class Hub {
     if (this.link === connection) {
       this.link = undefined;
       this.parts.connected("link", false);
+      this.computer.linked(false);
       for (const call of this.calls.values()) call.leave();
     }
     if (this.speech === connection) {
@@ -485,7 +507,14 @@ export class Hub {
           connection.answer(frame, { results }),
         );
       case "who":
-        return connection.answer(frame, { sessions: this.sessions.who(session) });
+        return connection.answer(frame, {
+          sessions: this.sessions.who(session),
+          ...this.sessions.others(session),
+          computer: { ...this.computer.status(), joined: session.shared === true },
+        });
+      case "session.share":
+        this.sessions.share(session, frame.on === true);
+        return connection.answer(frame, {});
       case "part.start":
         return this.startPart(connection, frame);
     }
@@ -602,6 +631,7 @@ export class Hub {
     this.link = connection;
     this.parts.connected("link", true);
     for (const [call, code] of this.codes) connection.send({ type: "link.listen", code, call });
+    this.computer.linked(true);
   }
 
   private replace(old: Connection | undefined, connection?: Connection): void {
@@ -630,6 +660,7 @@ export class Hub {
   }
 
   private fromLink(connection: Connection, frame: Frame, type: string): void {
+    if (type.startsWith("computer.")) return this.computer.fromLink(frame);
     const page = name(frame, "page");
     if (type === "page.join")
       try {
@@ -787,8 +818,9 @@ export class Hub {
     // It is told that it was replaced, so that it ends by itself if it ever wakes up.
     if (speech && !this.parts.replace("speech")) this.replace(this.speech);
     if (link && !this.parts.replace("link")) this.replace(this.link);
-    this.parts.tick(this.calls.size > 0);
+    this.parts.tick(this.calls.size > 0 || this.computer.isOpen);
     this.sessions.tick();
+    this.computer.tick();
     for (const call of this.calls.values()) {
       call.tick();
       if (now - call.usedAt >= IDLE_MS) this.closeCall(call);
@@ -806,11 +838,54 @@ export class Hub {
     this.codes.delete(call.id);
   }
 
+  /** How many messages may go between sessions. A setting that is no such number is noted and not used. */
+  private toComputer(folder: string): Computer {
+    const { sessions } = this;
+    return new Computer(
+      join(folder, "computer.json"),
+      new LinesFile(join(folder, "computer-out.jsonl")),
+      new LinesFile(join(folder, "computer-in.jsonl")),
+      this.now,
+      this.log,
+      this.boot,
+      {
+        toLink: (frame) => this.link?.send(frame),
+        wantLink: () => {
+          const { link } = this.options;
+          if (link) this.parts.want("link", link, this.link !== undefined);
+        },
+        noLink: () => this.parts.cantStart("link"),
+        part: () => sessions.part(),
+        joined: () => sessions.joined(),
+        take: (message, to) => sessions.take(message, to),
+        hasUuid: (uuid) => sessions.hasUuid(uuid),
+        taken: () => sessions.taken(),
+        ended: (by, message, end) => sessions.endedThere(by, message, end),
+      },
+    );
+  }
+
+  private limits(): Limits {
+    const read = (setting: string, value: string | undefined) => {
+      const limit = value === undefined ? undefined : most(value);
+      if (value !== undefined && limit === undefined)
+        this.log.write("setting.invalid", { setting });
+      return limit;
+    };
+    const { messagesBetween, messagesToOne } = this.options;
+    return new Limits(
+      this.now,
+      read("AGENT_COMMS_MESSAGES_BETWEEN", messagesBetween),
+      read("AGENT_COMMS_MESSAGES_TO_ONE", messagesToOne),
+    );
+  }
+
   /** Deletes what is too old: calls after seven days, messages after one, lines of the log after seven. */
   private tidy(): void {
     this.tidiedAt = this.now();
     this.log.clean();
     this.sessions.tidy();
+    this.computer.tidy();
     const folder = join(this.options.folder, "calls");
     const before = this.now() - KEEP_CALL_MS;
     for (const id of readdirSync(folder)) {

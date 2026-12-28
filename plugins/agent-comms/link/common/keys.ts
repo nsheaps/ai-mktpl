@@ -16,12 +16,13 @@ export function cleanCode(code: string): string {
   return code.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-export async function keysFromCode(code: string): Promise<Keys> {
+/** `use`: the same code gives other keys for something else. */
+export async function keysFromCode(code: string, use = "agent-comms/1"): Promise<Keys> {
   const clean = cleanCode(code);
   if (clean.length < MIN_CODE_LENGTH) {
     throw new Error(`A code needs at least ${MIN_CODE_LENGTH} letters and digits.`);
   }
-  const stretched = await scryptAsync(utf8ToBytes(clean), utf8ToBytes("agent-comms/1"), {
+  const stretched = await scryptAsync(utf8ToBytes(clean), utf8ToBytes(use), {
     N: 2 ** 17,
     r: 8,
     p: 1,

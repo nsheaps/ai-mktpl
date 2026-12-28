@@ -119,6 +119,11 @@ export class Parts {
     );
   }
 
+  /** The same as far as it is known now. */
+  cantStart(name: PartName): string | undefined {
+    return this.parts.get(name)?.cantStart;
+  }
+
   /** Why this part can't start, if it says so soon. Doesn't wait for one that an earlier hub has started. */
   async whyNot(name: PartName): Promise<string | undefined> {
     const part = this.parts.get(name);

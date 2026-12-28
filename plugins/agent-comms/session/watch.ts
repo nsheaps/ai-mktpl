@@ -7,7 +7,7 @@
  */
 import { claudePid } from "./claude-pid.ts";
 import { reportFaults } from "./fault.ts";
-import { expiredLine, messageLines, noteLine } from "./format.ts";
+import { expiredLine, refusedLine, messageLines, noteLine, PARTED } from "./format.ts";
 import { HubClient, HubError, type Frame } from "./hub-client.ts";
 import { Receipts } from "./receipts.ts";
 import { SessionLog } from "./session-log.ts";
@@ -102,12 +102,13 @@ const hub: HubClient = new MessageClient({
 
 function take(f: Frame) {
   const expired = f.type === "message.state" && f.state === "expired";
-  if ((f.type !== "message" && !expired) || typeof f.message !== "string") return;
+  const refused = f.type === "message.state" && f.state === "refused";
+  if ((f.type !== "message" && !expired && !refused) || typeof f.message !== "string") return;
   const r = receipt(f.message);
   const status = receipts.status(r);
   if (status === "done") return ack(f.message);
   if (status === "open") return; // printed already; the receipt follows when it is read
-  print(expired ? [expiredLine(f)] : messageLines(f));
+  print(expired ? [expiredLine(f)] : refused ? [refusedLine(f)] : messageLines(f));
   receipts.printed(r);
 }
 
@@ -125,6 +126,9 @@ function session(e: Ev) {
   // An older one was printed by a watcher before this one.
   if (e.ev === "expired" && Number(e.at) >= began)
     take({ type: "message.state", state: "expired", ...e.frame });
+  if (e.ev === "parted" && Number(e.at) >= began) print([noteLine(PARTED)]);
+  if (e.ev === "undelivered" && Number(e.at) >= began)
+    take({ type: "message.state", state: "refused", ...e.frame });
   const known = e.ev === "read" && numbers.has(e.message);
   const ev = known ? { ...e, ...receipt(e.message) } : e;
   for (const r of receipts.event(ev)) ack(names[r.seq]!);
