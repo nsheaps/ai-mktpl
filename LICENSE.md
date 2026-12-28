@@ -1,5 +1,5 @@
 Copyright 2026 Nathan Heaps <nsheaps@gmail.com>.
-Internal use granted to
+Internal use granted to companies with written permission from Nathan Heaps.
 
 # PolyForm Internal Use License 1.0.0
 
