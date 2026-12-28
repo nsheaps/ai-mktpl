@@ -66,6 +66,8 @@ Pass on its last line. If it begins with `STOP`, the call still works with typed
 
 ## 5. Open the call
 
+First tell the user: depending on the permission mode, Claude Code may ask before a tool runs, also before the call's own tools. The question stands here in the session, not on the page, and as long as it is open, no reply comes in the call. How to answer it is up to the user: recommend no mode, and no rule for other tools. If the question is about one of the call's own tools and offers not to ask again for it, say that choosing this saves the user the next ones.
+
 Use the tool `call_open` of the MCP server `agent-voice-call`, without a code. If it isn't in your list, load it with ToolSearch. If there is no such tool, ask the user to type `/mcp reconnect all`.
 
 Pass on, here in the chat, what the tool says about the page and the code, and add nothing of your own:

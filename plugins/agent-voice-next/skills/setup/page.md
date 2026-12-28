@@ -37,6 +37,8 @@ Write into **Message**. On a computer Enter sends, and Shift+Enter begins a new 
 
 **Nobody has answered for this code yet** means that the code is wrong or the session isn't in the call. Check the code, and open the call again. If the page finds **no direct connection**, the network may not allow one; another network can help.
 
+**If you are in the call and no reply comes,** look into the session. Depending on the permission mode, Claude Code may be asking there whether a tool may run, also one of the call's own. Until you have answered, no reply comes. The page doesn't show the question, and may go on showing **working**. If the question is about one of the call's own tools and offers not to ask again for it, choosing that saves you the next ones. For other tools, leave the questions on.
+
 ## On another device
 
 A link that begins with `http://localhost` works only on this Mac. For a phone or another device, a copy of the page has to be hosted at an `https://` address, which goes into the plugin's setting **Address of the page**.

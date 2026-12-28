@@ -32,6 +32,8 @@ Start a new session and type `/agent-voice-next:setup`. It shows what is missing
 
 What you say reaches the session by itself, and it answers aloud. A table, a list or a link it can show on the page without reading it out.
 
+Depending on the permission mode, Claude Code may ask in the session before a tool runs, also before the call's own: until you have answered there, no reply comes in the call. If the question is about one of the call's own tools and offers not to ask again for it, choosing that saves you the next ones. For other tools, leave the questions on.
+
 | Tool                    | What for                                                                        |
 | ----------------------- | ------------------------------------------------------------------------------- |
 | `call_open`, `call_end` | Open the call, leave it                                                         |
