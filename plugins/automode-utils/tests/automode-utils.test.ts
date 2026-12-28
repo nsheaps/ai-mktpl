@@ -1,4 +1,4 @@
-/** Tests for bin/auto-mode-rules. Only temporary settings and state folders; never the real settings. */
+/** Tests for bin/automode-utils. Only temporary settings and state folders; never the real settings. */
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import {
@@ -13,7 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const BIN = resolve(import.meta.dir, "../bin/auto-mode-rules");
+const BIN = resolve(import.meta.dir, "../bin/automode-utils");
 const TTY = resolve(import.meta.dir, "with-tty.py");
 const SECRET = "made-up-secret-not-a-real-key-123";
 
@@ -71,6 +71,16 @@ const propose = (w: W, list: string, how: "--add" | "--remove", rule: string) =>
     "--blocked",
     "a test command",
   ]);
+
+describe("the state folder", () => {
+  test("keeps the plugin's earlier name, so that backups and proposals from before are still found", () => {
+    const w = world();
+    const { AUTO_MODE_RULES_STATE: _, ...rest } = w.env;
+    const old = { ...w, env: { ...rest, XDG_STATE_HOME: join(w.dir, "xdg") } } as unknown as W;
+    expect(propose(old, "allow", "--add", "Reading the build log is fine").code).toBe(0);
+    expect(readdirSync(join(w.dir, "xdg"))).toEqual(["auto-mode-rules"]);
+  });
+});
 
 describe("propose", () => {
   test("saves a proposal and leaves the settings file untouched", () => {
@@ -225,7 +235,7 @@ describe("apply", () => {
     spawnSync("mkdir", ["-p", join(w.dir, "state/lock")]);
     const r = runTty(w, "yes", ["apply"]);
     expect(r.code).toBe(1);
-    expect(r.out).toContain("another auto-mode-rules write is running");
+    expect(r.out).toContain("another automode-utils write is running");
     expect(w.read().autoMode.allow).not.toContain("x");
     expect(readdirSync(join(w.dir, "state")).filter((f) => f.startsWith("."))).toEqual([]);
     expect(readdirSync(w.dir).filter((f) => f.startsWith(".settings"))).toEqual([]);

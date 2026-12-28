@@ -1,17 +1,17 @@
-# auto-mode-rules
+# automode-utils
 
 A session that hits an auto mode block can propose a change to the auto mode rules; the user reviews
 it and applies it at a real terminal. Nothing changes without the user typing `yes`.
 
-| Command                                                                                                                      | Who                     | What                                                                                 |
-| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------ |
-| `auto-mode-rules propose --list <allow\|soft_deny\|environment> --add\|--remove "<rule>" --why "<why>" [--blocked "<what>"]` | a session               | saves a proposal; changes no settings                                                |
-| `auto-mode-rules list`                                                                                                       | anyone                  | prints the autoMode lists and the waiting proposals (nothing else from the settings) |
-| `auto-mode-rules apply [<id>]`                                                                                               | the user, in a terminal | shows one proposal in plain words and as a diff, writes after `yes`                  |
-| `auto-mode-rules undo`                                                                                                       | the user, in a terminal | puts autoMode back as it was before the last write; run again to redo                |
-| `auto-mode-rules discard <id>`                                                                                               | anyone                  | drops a proposal                                                                     |
+| Command                                                                                                                     | Who                     | What                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------ |
+| `automode-utils propose --list <allow\|soft_deny\|environment> --add\|--remove "<rule>" --why "<why>" [--blocked "<what>"]` | a session               | saves a proposal; changes no settings                                                |
+| `automode-utils list`                                                                                                       | anyone                  | prints the autoMode lists and the waiting proposals (nothing else from the settings) |
+| `automode-utils apply [<id>]`                                                                                               | the user, in a terminal | shows one proposal in plain words and as a diff, writes after `yes`                  |
+| `automode-utils undo`                                                                                                       | the user, in a terminal | puts autoMode back as it was before the last write; run again to redo                |
+| `automode-utils discard <id>`                                                                                               | anyone                  | drops a proposal                                                                     |
 
-The script is `bin/auto-mode-rules` in this plugin.
+The script is `bin/automode-utils` in this plugin.
 
 ## Why a terminal of your own
 
@@ -39,6 +39,7 @@ It never removes or adds `hard_deny` entries, never changes `permissions` (deny 
 prints the settings file.
 
 State folder: `${XDG_STATE_HOME:-~/.local/state}/auto-mode-rules` (`proposals/`, `applied/`, `backups/`).
+It keeps the plugin's earlier name, so that `undo` and waiting proposals from before the renaming still work.
 For tests, `AUTO_MODE_RULES_SETTINGS` and `AUTO_MODE_RULES_STATE` point at other paths.
 
 ## What it needs
@@ -52,10 +53,12 @@ For tests, `AUTO_MODE_RULES_SETTINGS` and `AUTO_MODE_RULES_STATE` point at other
 
 ```text
 /plugin marketplace add nsheaps/ai-mktpl
-/plugin install auto-mode-rules@ai-mktpl
+/plugin install automode-utils@ai-mktpl
 ```
 
-To remove it: `/plugin uninstall auto-mode-rules@ai-mktpl`. Removing the plugin leaves your settings as they are.
+If you have it under its earlier name, auto-mode-rules, remove that one (`/plugin uninstall auto-mode-rules@ai-mktpl`) and install this one.
+
+To remove it: `/plugin uninstall automode-utils@ai-mktpl`. Removing the plugin leaves your settings as they are.
 Backups and proposals stay in the state folder above until you delete it.
 
 ## Limits

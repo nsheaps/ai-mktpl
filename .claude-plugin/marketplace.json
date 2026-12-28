@@ -151,13 +151,13 @@
       ]
     },
     {
-      "name": "auto-mode-rules",
+      "name": "automode-utils",
       "description": "Propose changes to the auto mode rules from a session; the user reviews and applies them at a real terminal, with a backup and undo. Only the autoMode key is ever written.",
       "version": "0.1.0",
       "author": {
         "name": "Nathan Heaps"
       },
-      "source": "./plugins/auto-mode-rules",
+      "source": "./plugins/automode-utils",
       "category": "utility",
       "tags": ["utility", "skill"],
       "keywords": ["auto-mode", "settings", "permissions"]

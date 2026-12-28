@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# auto-mode-rules: propose, apply, list and undo changes to the autoMode rules
+# automode-utils: propose, apply, list and undo changes to the autoMode rules
 # in Claude Code's user settings. Sessions may only propose. Writing needs the
 # user to type "yes" at a real terminal (the tty of the process, not stdin).
 #
-#   auto-mode-rules propose --list allow|soft_deny|environment (--add|--remove) "<sentence>" \
+#   automode-utils propose --list allow|soft_deny|environment (--add|--remove) "<sentence>" \
 #                           --why "<reason>" [--blocked "<what was blocked>"]
-#   auto-mode-rules list            show the autoMode rules in place and the proposals waiting
-#   auto-mode-rules apply [<id>]    show one proposal and write it after the user confirms
-#   auto-mode-rules discard <id>    drop a proposal without applying it
-#   auto-mode-rules undo            put back autoMode as it was before the last apply or undo
+#   automode-utils list            show the autoMode rules in place and the proposals waiting
+#   automode-utils apply [<id>]    show one proposal and write it after the user confirms
+#   automode-utils discard <id>    drop a proposal without applying it
+#   automode-utils undo            put back autoMode as it was before the last apply or undo
 #
 # Only the "autoMode" key is ever changed. hard_deny, permissions (deny lists,
 # modes) and every other key stay byte-for-byte equal in value; the script
@@ -27,7 +27,7 @@ done_dir="$state/applied"
 backups="$state/backups"
 lists="allow soft_deny environment"
 
-die() { echo "auto-mode-rules: $*" >&2; exit 1; }
+die() { echo "automode-utils: $*" >&2; exit 1; }
 
 need_state() {
   mkdir -p "$pending" "$done_dir" "$backups"
@@ -79,7 +79,7 @@ cmd_propose() {
       proposed_at:(now|todate)}' >"$pending/$id.json"
   echo "Proposal $id saved. Nothing in the settings changed."
   echo "To apply it, the user runs this in a terminal of their own (not inside a Claude session):"
-  echo "  $(cd "$(dirname "$0")" && pwd)/auto-mode-rules apply $id"
+  echo "  $(cd "$(dirname "$0")" && pwd)/automode-utils apply $id"
 }
 
 # ---------- list ----------
@@ -128,7 +128,7 @@ write_auto_mode() { # write_auto_mode <autoMode shown as now> <autoMode to write
   local shown_auto="$1" new_auto="$2" label="$3" real dir backup
   real="$(real_settings)"
   dir="$(dirname "$real")"
-  mkdir "$state/lock" 2>/dev/null || die "another auto-mode-rules write is running (lock $state/lock). If none is, remove that folder."
+  mkdir "$state/lock" 2>/dev/null || die "another automode-utils write is running (lock $state/lock). If none is, remove that folder."
   lock_dir="$state/lock"
   cmp -s <(jq -cS '.autoMode // {}' "$real") <(jq -cS . "$shown_auto") \
     || die "the autoMode rules changed after the difference was shown; nothing written. Run the command again."
@@ -136,7 +136,7 @@ write_auto_mode() { # write_auto_mode <autoMode shown as now> <autoMode to write
   # Only autoMode is saved: undo needs no more, and the rest of the file can hold secrets.
   jq '{autoMode: (.autoMode // {})}' "$real" >"$backup"
   chmod 600 "$backup"
-  tmp_file="$(mktemp "$dir/.settings.auto-mode-rules.XXXXXX")"
+  tmp_file="$(mktemp "$dir/.settings.automode-utils.XXXXXX")"
   jq --slurpfile a "$new_auto" '.autoMode = $a[0]' "$real" >"$tmp_file"
   jq -e 'type == "object"' "$tmp_file" >/dev/null || die "the new settings are not a JSON object; nothing written"
   [ "$(jq -cS 'del(.autoMode)' "$real")" = "$(jq -cS 'del(.autoMode)' "$tmp_file")" ] \
@@ -207,7 +207,7 @@ cmd_apply() {
 # ---------- discard ----------
 cmd_discard() {
   need_state
-  [ $# -eq 1 ] || die "usage: auto-mode-rules discard <id>"
+  [ $# -eq 1 ] || die "usage: automode-utils discard <id>"
   case "$1" in */* | .*) die "bad proposal id" ;; esac
   [ -f "$pending/$1.json" ] || die "no waiting proposal $1"
   rm -f "$pending/$1.json"
