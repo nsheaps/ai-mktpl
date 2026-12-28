@@ -30,6 +30,18 @@
       ]
     },
     {
+      "name": "agent-cast",
+      "description": "Finds Google Cast devices in the local network and shows a picture, or a still picture of a web page, on one of them. Ends only what it started. In development.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Nathan Heaps"
+      },
+      "source": "./plugins/agent-cast",
+      "category": "utility",
+      "tags": ["utility", "skill"],
+      "keywords": ["cast", "chromecast", "tv", "screen"]
+    },
+    {
       "name": "agent-tab-titles",
       "description": "Set tmux/iTerm2 tab titles to agent roles in agent team sessions. Disables Claude Code's LLM-generated titles and uses SessionStart hook to set role-based names.",
       "version": "0.1.5",
@@ -40,6 +52,18 @@
       "category": "utility",
       "tags": ["utility"],
       "keywords": ["tmux", "iterm2", "tab-title", "agent-teams", "pane-title"]
+    },
+    {
+      "name": "agent-workspace",
+      "description": "Workspace utilities for Claude Code sessions. Automatic fast-forward sync of the default branch from origin, and a skill to write, review and keep up a North Star.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Nathan Heaps"
+      },
+      "source": "./plugins/agent-workspace",
+      "category": "utility",
+      "tags": ["utility", "skill"],
+      "keywords": ["workspace", "sync", "git", "fast-forward"]
     },
     {
       "name": "agentic-behavior",
@@ -101,6 +125,18 @@
         "self-hosted",
         "homelab"
       ]
+    },
+    {
+      "name": "auto-mode-rules",
+      "description": "Propose changes to the auto mode rules from a session; the user reviews and applies them at a real terminal, with a backup and undo. Only the autoMode key is ever written.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Nathan Heaps"
+      },
+      "source": "./plugins/auto-mode-rules",
+      "category": "utility",
+      "tags": ["utility", "skill"],
+      "keywords": ["auto-mode", "settings", "permissions"]
     },
     {
       "name": "bash-command-rejection",
