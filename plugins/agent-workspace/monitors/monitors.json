@@ -1,0 +1,7 @@
+[
+  {
+    "name": "workspace-sync",
+    "command": "exec bun \"${CLAUDE_PLUGIN_ROOT}/src/sync/monitor.ts\"",
+    "description": "Watches origin for new commits on the default branch and fast-forwards the local checkout when safe"
+  }
+]
