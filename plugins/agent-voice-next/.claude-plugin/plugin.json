@@ -1,6 +1,6 @@
 {
   "name": "agent-voice-next",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Talk with a Claude Code session: open a call from a page, say something, hear the reply. Recognises and makes speech on the Mac. Needs agent-comms for the connection and the page. In development.",
   "author": {
     "name": "Nathan Heaps",
