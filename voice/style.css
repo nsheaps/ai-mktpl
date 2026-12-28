@@ -2517,7 +2517,7 @@ textarea {
   border: 0;
   background: none;
   font-size: 1.3rem;
-}
+  outline-offset: -3px; }
 #menu-button svg {
   display: block;
   width: 1.5rem;
@@ -2568,7 +2568,8 @@ textarea {
 #call-menu {
   right: 0;
   display: grid;
-  min-width: 9rem;
+  width: max-content;   min-width: 9rem;
+  max-width: min(20rem, 85vw);
   border-radius: var(--round);
     max-height: calc(100dvh - 4rem);
   overflow: hidden auto;
@@ -2624,6 +2625,17 @@ textarea {
 #menu:not([hidden]) ~ .veil {
   display: block;
 }
+@media (width >= 1100px) and (height > 30rem) {
+  .veil {
+    top: 0;
+    height: calc(var(--seen, 100dvh) - env(safe-area-inset-top) - var(--foot, 0px));
+  }
+  #menu-button[aria-expanded="true"] {
+    position: relative;
+    z-index: 2;
+    background: var(--back);
+  }
+}
 header:has([role="menu"]:not([hidden])) {
   z-index: 4;
 }
@@ -2639,6 +2651,20 @@ header:has([role="menu"]:not([hidden])) {
 }
 #menu [data-tab="settings"] {
   margin-top: auto;
+}
+@media (height <= 30rem) {
+  #menu:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    width: min(28rem, 85vw);
+  }
+  #menu [data-tab="settings"] {
+    margin-top: 0;
+  }
+  #version-line {
+    grid-column: 1 / -1;
+  }
 }
 #menu-waits {
   float: right;
@@ -4036,8 +4062,7 @@ legend {
   }
   #bar #call-menu {
     right: 0;
-    bottom: calc(100% + 0.6rem);
-    max-height: calc(100dvh - 9rem);   }
+    bottom: calc(100% + 1.4rem);     max-height: calc(100dvh - 9rem);   }
   .too-close {
     opacity: 0;   }
     @media (hover: hover) {
