@@ -1,0 +1,12 @@
+{
+  "name": "agent-workspace",
+  "version": "0.1.0",
+  "description": "Workspace utilities for Claude Code sessions. Automatic fast-forward sync of the default branch from origin, and a skill to write, review and keep up a North Star.",
+  "author": {
+    "name": "Nathan Heaps"
+  },
+  "homepage": "https://github.com/nsheaps/ai-mktpl/tree/main/plugins/agent-workspace",
+  "repository": "https://github.com/nsheaps/ai-mktpl",
+  "keywords": ["workspace", "sync", "git", "fast-forward"],
+  "license": "SEE LICENSE IN LICENSE"
+}
