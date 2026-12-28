@@ -78,8 +78,6 @@ Example directory listing:
   scm-utils/
     0.1.2/     # older cached version
     0.1.5/     # current version
-  statusline-iterm/
-    0.1.20/
   todo-sync/
 ```
 

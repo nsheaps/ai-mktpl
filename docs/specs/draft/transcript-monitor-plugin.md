@@ -198,7 +198,6 @@ plugins/transcript-monitor/
 - Configurable per-project thresholds
 - Dashboard showing transcript sizes across sessions
 - Auto-cleanup of old extractions
-- Integration with the statusline plugin to show transcript health
 - PreToolUse hook that warns before reading files likely to produce large output
 - Compression of extracted files (gzip)
 

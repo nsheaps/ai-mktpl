@@ -6,7 +6,7 @@ A curated collection of plugins, rules, agents, and commands for [Claude Code](h
 
 This repo is a **plugin marketplace** for Claude Code — a central place for reusable plugins, organization-wide rules, custom agents, and slash commands. It serves two purposes:
 
-1. **Plugin distribution**: 27 plugins covering git automation, safety evaluation, status lines, task management, and more
+1. **Plugin distribution**: 27 plugins covering git automation, safety evaluation, task management, and more
 2. **Organization-wide AI configuration**: Rules, agents, and commands that get synced to `~/.claude/` for consistent behavior across all projects
 
 ## Installation
@@ -17,7 +17,7 @@ Add the plugin path to your project's `.claude.json`:
 
 ```json
 {
-  "plugins": ["/path/to/this/repo/plugins/scm-utils", "/path/to/this/repo/plugins/statusline"]
+  "plugins": ["/path/to/this/repo/plugins/scm-utils"]
 }
 ```
 
@@ -43,13 +43,6 @@ The `.ai/rules/` directory is synced to `~/.claude/rules/` via automation (symli
 | **[safety-evaluation-prompt](./plugins/safety-evaluation-prompt)** | Pre-tool-call safety via prompt-style hooks                        |
 | **[safety-evaluation-script](./plugins/safety-evaluation-script)** | Pre-tool-call safety via script-style hooks (haiku CLI)            |
 | **[context-bloat-prevention](./plugins/context-bloat-prevention)** | PostToolUse + PreToolUse hooks to detect and prevent context bloat |
-
-### Status & Monitoring
-
-| Plugin                                             | Description                                                                |
-| :------------------------------------------------- | :------------------------------------------------------------------------- |
-| **[statusline](./plugins/statusline)**             | Configurable status line showing session info, project context, git status |
-| **[statusline-iterm](./plugins/statusline-iterm)** | Status line with iTerm2 badge integration                                  |
 
 ### Development Workflow
 

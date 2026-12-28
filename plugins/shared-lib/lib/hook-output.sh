@@ -7,7 +7,7 @@
 # Usage:
 #   source "${CLAUDE_PLUGIN_ROOT}/lib/hook-output.sh"
 #
-#   hook_msg "statusline: configured"        # JSON to stdout + stderr
+#   hook_msg "my-plugin: configured"        # JSON to stdout + stderr
 #   hook_msg_only "quiet message"            # JSON to stdout only
 #
 # This replaces the duplicated _json_msg() pattern found across many plugins.

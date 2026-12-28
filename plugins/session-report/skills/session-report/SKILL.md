@@ -179,7 +179,7 @@ Never use internal `Task #NNN` references in the report. Map them to GitHub Issu
 ```markdown
 <!-- BAD -->
 
-Task #136 (statusline-iterm fix)
+Task #136 (hook fix)
 
 <!-- GOOD -->
 

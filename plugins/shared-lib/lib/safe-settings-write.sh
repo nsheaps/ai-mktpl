@@ -11,9 +11,6 @@
 #   source "path/to/safe-settings-write.sh"
 #   safe_write_settings '.some.key = "value"'
 #
-# The jq filter receives $script as --arg if STATUSLINE_SCRIPT is set,
-# or you can use any valid jq expression.
-#
 # Requires: jq, SETTINGS_FILE must be set before sourcing.
 # Note: Plugins symlink this file into their own lib/ directory.
 # Symlinked content is resolved and copied on plugin install.
@@ -27,15 +24,9 @@ safe_write_settings() {
     echo "{}" > "$SETTINGS_FILE"
   fi
 
-  # Build jq args — pass $script if STATUSLINE_SCRIPT is set
-  local jq_args=()
-  if [ -n "${STATUSLINE_SCRIPT:-}" ]; then
-    jq_args+=(--arg script "$STATUSLINE_SCRIPT")
-  fi
-
   # Run jq and write result back in place via sponge pattern (variable capture)
   local result
-  if ! result=$(jq ${jq_args[@]+"${jq_args[@]}"} "$jq_filter" "$SETTINGS_FILE" 2>/dev/null); then
+  if ! result=$(jq "$jq_filter" "$SETTINGS_FILE" 2>/dev/null); then
     echo "WARNING: jq transformation failed, skipping update" >&2
     return 0
   fi

@@ -15,7 +15,6 @@ Plugins marked **[DEPRECATED]** should not be installed in new projects; use the
 - [Cloud & Infrastructure](#cloud--infrastructure)
 - [Safety & Permissions](#safety--permissions)
 - [Reporting & Productivity](#reporting--productivity)
-- [Session & UI](#session--ui)
 - [Deprecated](#deprecated)
 
 ---
@@ -114,15 +113,6 @@ Plugins marked **[DEPRECATED]** should not be installed in new projects; use the
 | Plugin             | Description                                                                      | Skills | Hooks       | Commands |
 | ------------------ | -------------------------------------------------------------------------------- | ------ | ----------- | -------- |
 | `agent-tab-titles` | Sets descriptive terminal tab titles based on current Claude Code agent activity | —      | PostToolUse | —        |
-
----
-
-## Session & UI
-
-| Plugin             | Description                                                           | Skills             | Hooks | Commands |
-| ------------------ | --------------------------------------------------------------------- | ------------------ | ----- | -------- |
-| `statusline`       | Display Claude Code status in shell prompts and terminal status lines | `statusline`       | —     | —        |
-| `statusline-iterm` | iTerm2-specific status line integration for Claude Code               | `statusline-iterm` | —     | —        |
 
 ---
 
