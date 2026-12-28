@@ -1,5 +1,5 @@
 ---
-name: auto-mode-rules
+name: automode-utils
 description: Use when auto mode blocked something you think it should allow, or allows something it should block, and the auto mode rules (autoMode allow, soft_deny or environment in the user's settings) should change. You propose; the user applies.
 ---
 
@@ -8,12 +8,12 @@ description: Use when auto mode blocked something you think it should allow, or 
 You never edit `~/.claude/settings.json` yourself, and you never print it: it holds secrets. You write a
 proposal with the script below. Only the user can apply it, by typing `yes` in a terminal of their own.
 
-The script is `${CLAUDE_PLUGIN_ROOT}/bin/auto-mode-rules`.
+The script is `${CLAUDE_PLUGIN_ROOT}/bin/automode-utils`.
 
 ## 1. See what is in place
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/bin/auto-mode-rules" list
+"${CLAUDE_PLUGIN_ROOT}/bin/automode-utils" list
 ```
 
 This prints only the autoMode lists and the proposals waiting, nothing else from the settings.
@@ -21,7 +21,7 @@ This prints only the autoMode lists and the proposals waiting, nothing else from
 ## 2. Propose one change
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/bin/auto-mode-rules" propose \
+"${CLAUDE_PLUGIN_ROOT}/bin/automode-utils" propose \
   --list allow \
   --add "Running the repository's own test task with mise run test" \
   --why "The tests only read the repository and write to a temporary folder" \
@@ -41,7 +41,7 @@ Give them the line the script printed. It runs only in a real terminal, so they 
 Claude and run, for example:
 
 ```
-~/.claude/plugins/.../auto-mode-rules/bin/auto-mode-rules apply <id>
+~/.claude/plugins/.../automode-utils/bin/automode-utils apply <id>
 ```
 
 It shows the rule in plain words and as a difference, and writes only after they type `yes`.
