@@ -78,7 +78,7 @@ JSON `additionalContext`/`systemMessage` output for simple hooks.
 
 ```bash
 source "$SHARED_LIB_DIR/hook-output.sh"
-hook_msg "statusline: configured"   # stderr + JSON stdout
+hook_msg "my-plugin: configured"   # stderr + JSON stdout
 hook_msg_only "quiet message"       # JSON stdout only
 ```
 

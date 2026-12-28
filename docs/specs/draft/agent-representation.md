@@ -284,7 +284,7 @@ Based on the 8 roles defined in `.claude/agents/` and the 27 plugins in `nsheaps
 | **quality-assurance** | review-changes, context-bloat-prevention                             | safety-evaluation-prompt                                           | commit-command                             |
 | **docs-writer**       | scm-utils, context-bloat-prevention, product-development-and-sdlc    | skills-maintenance                                                 | —                                          |
 | **deep-researcher**   | context-bloat-prevention                                             | —                                                                  | scm-utils, commit-command                  |
-| **ops-eng**           | scm-utils, commit-command, git-spice, context-bloat-prevention       | statusline-iterm                                                   | —                                          |
+| **ops-eng**           | scm-utils, commit-command, git-spice, context-bloat-prevention       | —                                                                  | —                                          |
 | **ai-agent-eng**      | correct-behavior, context-bloat-prevention, safety-evaluation-prompt | skills-maintenance, commit-command (for /correct-behavior commits) | —                                          |
 | **project-manager**   | context-bloat-prevention, product-development-and-sdlc               | todo-sync                                                          | scm-utils, commit-command                  |
 

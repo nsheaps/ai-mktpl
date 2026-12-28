@@ -106,7 +106,6 @@ plugins/plugin-update-checker/
 - GitHub marketplace source support (fetch remote marketplace.json)
 - Auto-update option (re-cache plugins from marketplace source)
 - Configurable check frequency (every session, daily, weekly)
-- Integration with statusline plugin to show update count
 - `just` recipe for bulk-updating all plugins locally
 - Notification when a plugin update includes breaking changes (major version bump)
 

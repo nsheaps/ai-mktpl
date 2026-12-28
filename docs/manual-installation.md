@@ -137,8 +137,7 @@ Here's a complete example `settings.json` with marketplace and plugins:
   ],
   "enabledPlugins": {
     "commit-skill@nsheaps": true,
-    "data-serialization@nsheaps": true,
-    "statusline@github:nsheaps/ai-mktpl": true
+    "data-serialization@nsheaps": true
   },
   "model": "sonnet",
   "permissions": {

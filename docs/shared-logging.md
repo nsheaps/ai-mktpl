@@ -69,7 +69,7 @@ source "${CLAUDE_PLUGIN_ROOT}/lib/hook-output.sh"
 ### Functions
 
 ```bash
-hook_msg "statusline: configured"      # Logs to stderr + outputs JSON to stdout
+hook_msg "my-plugin: configured"      # Logs to stderr + outputs JSON to stdout
 hook_msg_only "quiet message"          # JSON to stdout only (no stderr)
 ```
 
