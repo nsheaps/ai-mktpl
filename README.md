@@ -167,4 +167,4 @@ plugins/your-plugin-name/
 
 ## License
 
-Proprietary. All rights reserved.
+Unless a plugin says otherwise, everything here is under the PolyForm Internal Use License 1.0.0, with the grant above it: see [LICENSE.md](LICENSE.md).
