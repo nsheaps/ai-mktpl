@@ -9,12 +9,10 @@
 //   AGENT_COMMS_LISTEN_MINUTES  so long it goes on listening once the session is gone: 0 to 30, else 5
 //   AGENT_COMMS_MESSAGES_BETWEEN, AGENT_COMMS_MESSAGES_TO_ONE  so many messages an hour, else 60 and 240
 //   AGENT_COMMS_FINISHED_MS  so long the user must be quiet before the session gets their words; 0: at once
-//   AGENT_COMMS_OP     path of 1Password's `op`, if it isn't in one of the usual places
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { folder, plugin, version } from "./folder";
 import { Hub } from "./hub";
-import { takeToken } from "./one-password";
 import { pageCommand } from "./own-page";
 import { buildOf } from "./versions";
 
@@ -25,8 +23,6 @@ const listen = process.env.AGENT_COMMS_LISTEN_MINUTES;
 const page = pageCommand(plugin, folder(), process.env.AGENT_COMMS_PAGE);
 const between = process.env.AGENT_COMMS_MESSAGES_BETWEEN;
 const toOne = process.env.AGENT_COMMS_MESSAGES_TO_ONE;
-const op = process.env.AGENT_COMMS_OP;
-const token = takeToken();
 const started = Date.now();
 
 // Before the start, since that opens the socket at once: a signal without a handler just kills the hub.
@@ -48,7 +44,6 @@ const starting = Hub.start({
   ...(link !== "none" && existsSync(link)
     ? { link: [process.execPath, "--no-install", link] }
     : {}),
-  onePassword: { ...(op ? { program: op } : {}), ...(token ? { token } : {}) },
   ...(page ? { page } : {}),
   ...(between ? { messagesBetween: between } : {}),
   ...(toOne ? { messagesToOne: toOne } : {}),

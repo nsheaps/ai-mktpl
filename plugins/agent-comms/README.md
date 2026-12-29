@@ -33,17 +33,11 @@ Sessions on two of your computers can write to each other. Both need this plugin
 3. On the other computer, do the same with `join` and type the code there.
 4. `status` says whether the two are connected, and if not, why. `leave` ends it; run it on both.
 
-**Or with 1Password, so that there is nothing to type.** Both computers need its command line program `op`, turned on in the settings of the 1Password app.
-
-1. Make an entry in a vault that both computers can see, with a random password of 20 characters or more.
-2. Tell a session on each computer to connect with that entry, and give it the reference, such as `op://vault/entry/password`. On one of the two, best the one that is always on, tell it to wait for the other.
-3. 1Password asks for your fingerprint, again after each start of the background program. If you refuse, it is only asked again when a session is told to connect.
-
-The sessions never see the password. With several accounts in 1Password, set `OP_ACCOUNT`.
+**Or with a command, so that there is nothing to type.** Under **Command for the pairing code** in the plugin's settings, enter on both computers a command that prints the same code, such as your password manager's. It needs at least 12 letters and digits; take a long random one. Then tell a session on each computer to connect with the other one, and one of the two, best the one that is always on, to wait. The command runs once, not at each start. For a new code, tell a session on each computer to replace the connection.
 
 Each session has to join by itself; the others stay unseen. With a new code each has to join again. A code is for these two computers only.
 
-The code lies in `computer.json` in the data folder; with 1Password only the reference does, and the code is made from the password in memory. Other accounts on the computer can't read it, but every program under your account can, and backups contain it. Whoever has the code can pose as your other computer. If that may have happened, run `leave` on both computers and make a new one.
+The code lies in `computer.json` in the data folder. Other accounts on the computer can't read it, but every program under your account can, and backups contain it. Whoever has the code can pose as your other computer. If that may have happened, run `leave` on both computers and make a new one.
 
 ## Settings
 
@@ -58,7 +52,6 @@ All are variables, and all are optional. Set them where every session gets them,
 | `AGENT_COMMS_BUN`                         | The whole path of another Bun, for both plugins, if the installed one is too old and can't be updated. If it isn't set, the first `bun` in the `PATH` counts. **Set this one in the environment that you start Claude Code from;** whether `env` in the settings is enough hasn't been tried |
 | `AGENT_COMMS_MESSAGES_BETWEEN`            | So many messages may go between two sessions in an hour, both directions together. 60 if it isn't set. The next one is refused, and the sender is told from when it works again. Anything but a whole number from 1 on is noted in the log and counts as not set                             |
 | `AGENT_COMMS_MESSAGES_TO_ONE`             | The same for all messages to one session together. 240 if it isn't set                                                                                                                                                                                                                       |
-| `AGENT_COMMS_OP`                          | The whole path of 1Password's `op`, if it is neither where Homebrew or its installer put it nor in the `PATH`                                                                                                                                                                                |
 | `AGENT_COMMS_BROKERS`, `AGENT_COMMS_STUN` | Other servers for connecting, see [link/README.md](link/README.md)                                                                                                                                                                                                                           |
 
 ## The page

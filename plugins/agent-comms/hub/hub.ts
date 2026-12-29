@@ -28,7 +28,6 @@ import { LinesFile } from "./lines-file";
 import { lock } from "./lock";
 import { LISTEN_MS, listenMs } from "./listen";
 import { Log } from "./log";
-import type { OnePassword } from "./one-password";
 import { OwnPage } from "./own-page";
 import { type PartName, Parts } from "./parts";
 import { FINISHED_MS, PAGE_AWAY_MS } from "./rule";
@@ -65,7 +64,6 @@ const ALLOWED: Record<Role, string[]> = {
     "history.get",
     "message.send",
     "session.share",
-    "computer.from",
     "who",
   ],
   watch: ["ack", "restart.told"],
@@ -125,7 +123,7 @@ const framesOf = ({ stack = "" }: Error): string =>
     .join("\n");
 
 /** Only the session side of agent-comms sends these. */
-const FROM_COMMS = ["who", "message.send", "session.share", "computer.from"];
+const FROM_COMMS = ["who", "message.send", "session.share"];
 
 class Connection {
   /** What it said in `hello`. */
@@ -186,7 +184,6 @@ export interface Options {
   /** In place of `BETWEEN` and `TO_ONE`, as the user has written them. */
   messagesBetween?: string;
   messagesToOne?: string;
-  onePassword?: OnePassword;
   /** Command of the link, or nothing to run without one. */
   link?: string[];
   /** Command of the page on this computer, or nothing to run without one. */
@@ -534,17 +531,7 @@ export class Hub {
         });
       case "session.share":
         this.sessions.share(session, frame.on === true);
-        if (frame.on === true) void this.computer.again();
         return connection.answer(frame, {});
-      case "computer.from":
-        // Not `busy`: 1Password can take two minutes, and the session's other frames go on.
-        return void this.computer.from(frame).then(
-          () => connection.answer(frame, this.computer.status()),
-          (error: Error) =>
-            error instanceof Refusal
-              ? connection.refuse(frame, error.code, error.message)
-              : connection.refuse(frame, "unknown", "The setting could not be stored."),
-        );
       case "part.start":
         return this.startPart(connection, frame);
     }
@@ -892,7 +879,6 @@ export class Hub {
         taken: () => sessions.taken(),
         ended: (by, message, end) => sessions.endedThere(by, message, end),
       },
-      this.options.onePassword,
     );
   }
 

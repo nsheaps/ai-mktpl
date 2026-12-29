@@ -3,11 +3,9 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { MAX_TEXT } from "../session/format.ts";
-import { newId, writeComputer } from "./computer-file";
 import { type Frame, isObject, list, name, Refusal, text } from "./frames";
 import type { LinesFile } from "./lines-file";
 import type { Log } from "./log";
-import { AGAIN, type OnePassword, read, REFERENCE, WHY, type Why } from "./one-password";
 import { MESSAGE_WAITS_MS } from "./outbox";
 
 /** Rises when the two sides wouldn't understand each other any more. */
@@ -54,16 +52,6 @@ const TEXTS = {
     "The two computers find each other, but no direct connection opens: a network or a VPN blocks it.",
   clock: "The clocks of the two computers differ by more than five minutes. Set them right.",
   taken: "This code belongs to another computer already. Make a new one.",
-  asking:
-    "1Password is being asked for the password. It may want the user's fingerprint on this computer now.",
-  ...WHY,
-};
-/** The same, where the code comes from 1Password. */
-const FROM_ENTRY: Partial<Record<How, string>> = {
-  waiting:
-    "The other computer hasn't answered yet: it is off, agent-comms isn't running there, or it doesn't have the password from the same entry. One of the two has to be set to wait, and the other one not.",
-  taken:
-    "This connection belongs to another computer already. Set the reference again on the computer that waits.",
 };
 export type How = keyof typeof TEXTS;
 /** What the link can say. */
@@ -71,14 +59,9 @@ const FROM_LINK = ["starting", "no-meeting", "waiting", "no-way", "clock", "take
 /** Then nothing gets there, however long it waits. */
 const HOPELESS: How[] = ["off", "left", "old-here", "old-there", "taken"];
 
-/** What the user's program has written, or a session with the reference of an entry in 1Password. */
+/** What the user's program has written. */
 interface Settings {
-  /** Not there: 1Password hasn't given it yet. */
-  code?: string;
-  /** Of the entry in 1Password that the code is made from. Then the code is never in the file. */
-  reference?: string;
-  /** `op` gets the service token. */
-  token?: boolean;
+  code: string;
   /** The code was made here, so this side waits and the other one calls. */
   made: boolean;
   /** Of this connection, not of the computer: a new code has a new one. The calling side is known by it. */
@@ -163,11 +146,6 @@ export class Computer {
   private how: How = "starting";
   private since = 0;
   private misfit?: "old-here" | "old-there";
-  /** Why there is no code from 1Password. */
-  private why?: Why;
-  private asking?: Promise<void>;
-  /** Read a moment ago for the settings that are being written. */
-  private fetched?: { reference: string; code: string };
 
   constructor(
     private readonly path: string,
@@ -177,7 +155,6 @@ export class Computer {
     private readonly log: Log,
     private readonly boot: string,
     private readonly site: Site,
-    private readonly onePassword: OnePassword = {},
   ) {
     for (const line of out.read()) this.restore(line);
     for (const { key, at, way, uuid } of known.read())
@@ -229,9 +206,7 @@ export class Computer {
       const value: unknown = JSON.parse(readFileSync(this.path, "utf8"));
       if (isObject(value))
         found = {
-          ...(value.reference === undefined
-            ? { code: name(value, "code") }
-            : { reference: name(value, "reference"), token: value.token === true }),
+          code: name(value, "code"),
           made: value.made === true,
           id: name(value, "id"),
           name: name(value, "name"),
@@ -243,15 +218,7 @@ export class Computer {
     }
     this.readAt = at;
     const before = this.settings;
-    const isSame =
-      before?.id === found?.id &&
-      before?.reference === found?.reference &&
-      (found?.reference !== undefined || before?.code === found?.code);
-    if (found?.reference) {
-      if (isSame) found.code = before?.code;
-      else if (this.fetched?.reference === found.reference) found.code = this.fetched.code;
-      this.fetched = undefined;
-    }
+    const isSame = before?.code === found?.code && before?.id === found?.id;
     if (before && !isSame) this.leave();
     this.settings = found;
     if (!isSame) {
@@ -260,83 +227,13 @@ export class Computer {
       this.sweep();
       this.belong();
     }
-    if (!isSame) {
-      this.why = undefined;
-      if (found?.reference && !found.code) void this.ask();
-    }
-    this.begin();
-  }
-
-  private begin(): void {
-    if (!this.settings?.code) return;
+    if (!found) return;
     this.site.wantLink();
     if (this.isLinked) this.open();
   }
 
-  /** Asks 1Password once. Never by itself again: each time can be a question on the user's screen. */
-  private ask(): Promise<void> {
-    this.asking ??= this.askFor().finally(() => (this.asking = undefined));
-    return this.asking;
-  }
-
-  private async askFor(): Promise<void> {
-    const { settings } = this;
-    if (!settings?.reference || settings.code) return;
-    const result = await read(settings.reference, settings.token === true, this.onePassword);
-    this.log.write("computer.password", { result: "why" in result ? result.why : "there" });
-    // Other settings have come meanwhile, or none.
-    const now = this.settings;
-    if (now?.id !== settings.id || now.reference !== settings.reference) return this.askFor();
-    this.why = "why" in result ? result.why : undefined;
-    if ("why" in result) return;
-    now.code = result.code;
-    this.begin();
-  }
-
-  /** A session asks for it, so 1Password may be asked again. Until it has answered. */
-  again(): Promise<void> {
-    return this.ask();
-  }
-
-  /** A session gives the reference of the entry, after its user's yes. */
-  async from(frame: Frame): Promise<void> {
-    const reference = name(frame, "reference");
-    if (!REFERENCE.test(reference))
-      throw new Refusal(
-        "bad-frame",
-        "This is no reference to an entry in 1Password: those look like op://vault/entry/password. If it was the password itself, change it in 1Password.",
-      );
-    const [made, token] = [frame.waits === true, frame.token === true];
-    const before = this.settings;
-    const isSame =
-      before?.reference === reference && before.made === made && before.token === token;
-    if (before && !isSame && frame.replace !== true)
-      throw new Refusal(
-        "bad-frame",
-        "This computer has a connection already, and it would end. Ask the user; after their yes, the same again with replace true.",
-      );
-    if (this.asking) throw new Refusal("bad-frame", TEXTS.asking);
-    // The one that waits belongs to the first computer that comes. Set again without being connected, it is free.
-    const id = isSame && (!made || this.line) ? before.id : newId();
-    if (!isSame || id !== before.id) {
-      if (before?.code && !isSame) {
-        // What works goes on until there is something in its place.
-        const reading = read(reference, token, this.onePassword);
-        this.asking = reading.then(() => undefined);
-        const result = await reading;
-        this.asking = undefined;
-        if ("why" in result)
-          throw new Refusal("bad-frame", `${WHY[result.why]} The connection stays as it was.`);
-        this.fetched = { reference, code: result.code };
-      } else if (isSame && before.code) this.fetched = { reference, code: before.code };
-      writeComputer(this.path, { reference, token, made }, id);
-      this.readSettings();
-    }
-    await this.ask();
-  }
-
   private open(): void {
-    if (!this.settings?.code) return;
+    if (!this.settings) return;
     const { code, made, id } = this.settings;
     const only = this.partner.way === id ? this.partner.id : undefined;
     this.site.toLink({ type: "computer.open", code, made, id, ...(only ? { only } : {}) });
@@ -618,18 +515,15 @@ export class Computer {
   status(): Frame {
     const how = this.stands();
     const why = how === "no-link" ? this.site.noLink() : undefined;
-    const own = this.settings?.reference ? FROM_ENTRY[how] : undefined;
-    const text = `${own ?? TEXTS[how]}${how in WHY ? AGAIN : ""}`;
     return {
       how,
-      text: why ? `${text} ${why}` : text,
+      text: why ? `${TEXTS[how]} ${why}` : TEXTS[how],
       ...(how === "here" ? { name: this.other?.name, since: this.since } : {}),
     };
   }
 
   private stands(): How {
     if (!this.settings) return "off";
-    if (!this.settings.code) return this.asking ? "asking" : (this.why ?? "asking");
     if (this.left === this.settings.id) return "left";
     if (this.misfit) return this.misfit;
     if (this.line) return "here";

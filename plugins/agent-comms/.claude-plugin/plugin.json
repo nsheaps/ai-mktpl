@@ -7,6 +7,14 @@
     "url": "https://github.com/nsheaps"
   },
   "keywords": ["sessions", "messages", "multi-agent", "voice", "webrtc"],
+  "userConfig": {
+    "pairing_command": {
+      "type": "string",
+      "title": "Command for the pairing code",
+      "description": "A command that prints the code for connecting two of your computers, such as your password manager's. Set it on both, so that both get the same code. Leave it empty to type the code yourself.",
+      "default": ""
+    }
+  },
   "homepage": "https://github.com/nsheaps/ai-mktpl/tree/main/plugins/agent-comms",
   "repository": "https://github.com/nsheaps/ai-mktpl",
   "license": "SEE LICENSE IN LICENSE"
