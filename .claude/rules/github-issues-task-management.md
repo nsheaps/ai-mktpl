@@ -141,4 +141,4 @@ gh issue list --label "status:needs-review"
 > - Current file shows 0.0.1 after CI run def456
 > - CI logs show [specific output]"
 
-See also: `.ai/rules/verify-before-blaming.md`
+See also: `plugins/common-sense/rules/verify-before-blaming.md`
