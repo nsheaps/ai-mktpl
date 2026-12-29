@@ -4,7 +4,7 @@ A curated collection of plugins, rules, agents, and commands for [Claude Code](h
 
 ## What is this?
 
-This repo is a **plugin marketplace** for Claude Code — a central place for reusable plugins, organization-wide rules, custom agents, and slash commands. It serves two purposes:
+This repo is a **plugin marketplace** for Claude Code — a central place for reusable plugins, custom agents, and slash commands. It serves two purposes:
 
 1. **Plugin distribution**: 27 plugins covering git automation, safety evaluation, task management, and more
 2. **Organization-wide AI configuration**: Rules, agents, and commands that get synced to `~/.claude/` for consistent behavior across all projects
@@ -20,10 +20,6 @@ Add the plugin path to your project's `.claude.json`:
   "plugins": ["/path/to/this/repo/plugins/scm-utils"]
 }
 ```
-
-### Installing organization-wide rules
-
-The `.ai/rules/` directory is synced to `~/.claude/rules/` via automation (symlinks). This makes rules available across all projects without per-project configuration.
 
 ## Available Plugins
 
@@ -85,18 +81,6 @@ The `.ai/rules/` directory is synced to `~/.claude/rules/` via automation (symli
 | **[memory-manager](./plugins/memory-manager)**         | Auto-detect and store user preferences in CLAUDE.md       |
 | **[skills-maintenance](./plugins/skills-maintenance)** | Maintain, update, and improve existing Claude Code skills |
 | **[opengraph-image](./plugins/opengraph-image)**       | Generate OpenGraph images via html2png.dev API            |
-
-## Organization-Wide Rules
-
-21 behavioral rules in `.ai/rules/` covering:
-
-- **Code quality**: DRY, KISS, YAGNI, incremental development
-- **Git workflow**: PR conventions, commit hygiene, branch management
-- **Task management**: Todo tracking, task planning, sub-agent delegation
-- **Communication**: Speech-to-text handling, intellectual honesty, polite correction
-- **Safety**: Verify before blaming, never say done prematurely, error handling
-
-Rules are symlinked to `~/.claude/rules/` by automation and apply across all projects.
 
 ## Custom Agents
 

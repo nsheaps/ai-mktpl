@@ -1,11 +1,9 @@
 This folder essentially gets synced to ~/.ai for consistent pathing
-Then automation ensures everything in:
-
-- `.ai/rules/` gets symlinked to `$HOME/.claude/rules/`
+`.ai/rules/` was removed on 2026-12-28 to cut what every session loads. To get the files back: `git checkout b243ea08 -- .ai/rules`.
 
 Automation also
 
-- Finds symlinks in that folder that no longer reference actual files and removes them.
+- Finds symlinks in the synced folders that no longer reference actual files and removes them.
 
 ## Why rules, why here?
 
