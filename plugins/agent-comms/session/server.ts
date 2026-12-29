@@ -1,6 +1,7 @@
 /** The tools for messages between sessions, one process in each session. */
 import { existsSync } from "node:fs";
 import { join as path, resolve } from "node:path";
+import { SHORT_CODE } from "../hub/computer-code.ts";
 import { writeComputer } from "../hub/computer-file.ts";
 import { claudePid } from "./claude-pid.ts";
 import { reportFaults } from "./fault.ts";
@@ -117,8 +118,11 @@ function elsewhere(other: any, line: (s: any) => string): string[] {
 async function share(args: any): Promise<string> {
   const on = args.on !== false;
   const file = path(baseDir(), "computer.json");
+  let short = "";
   if (on && pairingCommand && (args.replace === true || !existsSync(file))) {
-    writeComputer(file, { code: await codeFrom(pairingCommand), made: args.waits === true });
+    const { code, isShort } = await codeFrom(pairingCommand);
+    writeComputer(file, { code, made: args.waits === true });
+    if (isShort) short = ` Tell the user: ${SHORT_CODE}`;
     // Joining is for one connection, so the new one comes first.
     await Bun.sleep(NOTICED_MS);
   }
@@ -129,7 +133,8 @@ async function share(args: any): Promise<string> {
   if (!on) return "This session can't be seen or reached from the other computer any more.";
   const { computer } = await member.hub.request({ type: "who" }, 2000).catch(() => ({}) as any);
   const joined =
-    "This session can now be seen and reached from the user's other computer, as long as the two are connected. comms_who shows who is there.";
+    "This session can now be seen and reached from the user's other computer, as long as the two are connected. comms_who shows who is there." +
+    short;
   if (computer?.how !== "off") return joined;
   // The code is only for the user, so the session gets the command and never runs it.
   const program = resolve(import.meta.dir, "../hub/other-computer.ts");
