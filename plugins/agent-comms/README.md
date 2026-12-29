@@ -31,7 +31,8 @@ Sessions on two of your computers can write to each other. Both need this plugin
 1. Tell a session: "join for the other computer". It gives you a command for your own terminal. No session gets to see the code.
 2. Run it with `new`. It shows a code once.
 3. On the other computer, do the same with `join` and type the code there. `join` takes any code, so it also connects with a computer that has its code from a command.
-4. `status` says whether the two are connected, and if not, why. `leave` ends it; run it on both.
+4. For a code of your own, run `join` on both and type it. Then run `wait` on one of them, best the one that is always on.
+5. `status` says whether the two are connected, and if not, why. `leave` ends it; run it on both.
 
 **Or with a command, so that there is nothing to type.** Under **Command for the pairing code** in the plugin's settings, enter on both computers a command that prints the same code, such as your password manager's. Any code will do, and capitals count. A long random one is best: whoever guesses it can connect as your other computer. Then tell a session on each computer to connect with the other one, and one of the two, best the one that is always on, to wait. The command runs once, not at each start. For a new code, tell a session on each computer to replace the connection.
 

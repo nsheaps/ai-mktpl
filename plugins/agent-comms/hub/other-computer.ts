@@ -3,10 +3,11 @@
 // the code would be in its record.
 //
 //   bun other-computer.ts new     makes a code and shows it once; type it on the other computer
-//   bun other-computer.ts join    asks for the code of the other computer, without showing it
+//   bun other-computer.ts join    asks for the code of the other computer, or one of your own, without showing it
+//   bun other-computer.ts wait    after `join` on both: this computer waits for the other one, with the same code
 //   bun other-computer.ts status  says whether the two are connected, and if not, why
 //   bun other-computer.ts leave   ends the connection and forgets the code
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { LENGTH, LETTERS, readCode, SHORT_CODE } from "./computer-code";
 import { writeComputer } from "./computer-file";
@@ -100,6 +101,17 @@ async function status(): Promise<string> {
   return `Connected with ${name} since ${new Date(Number(found.since)).toLocaleTimeString()}.`;
 }
 
+/** One of the two has to. Not while they are connected, or that would end. */
+async function wait(): Promise<string> {
+  if (!existsSync(path())) throw new Error("This computer has no code yet. First: join");
+  const { code, made } = JSON.parse(readFileSync(path(), "utf8"));
+  if (made === true) return "This computer waits already.";
+  if ((await askHub())?.how === "here")
+    return "The two are connected already. Nothing was changed.";
+  store(code, true);
+  return `This computer waits for the other one now. ${NEXT}`;
+}
+
 const NEXT =
   "Then ask a session on each computer to join for the other computer. It can take a minute until they find each other; see with: status";
 
@@ -112,8 +124,9 @@ async function main(what: string | undefined): Promise<string> {
     rmSync(path());
     return "The code is forgotten, and the connection ends now.";
   }
+  if (what === "wait") return wait();
   if (what !== "new" && what !== "join")
-    throw new Error("Say what to do: new, join, status or leave.");
+    throw new Error("Say what to do: new, join, wait, status or leave.");
   if (existsSync(path()))
     throw new Error("This computer has a code already. End that connection first, with: leave");
   if (what === "new") {
@@ -121,10 +134,13 @@ async function main(what: string | undefined): Promise<string> {
     store(code, true);
     return `Type this code on the other computer, after the same command with "join":\n\n  ${inGroups(code)}\n\nWhoever has it can write to your sessions that have joined. It isn't shown again.\n${NEXT}`;
   }
-  const read = readCode(await ask("The code from the other computer (it isn't shown): "));
+  const read = readCode(
+    await ask("The code, the same as on the other computer (it isn't shown): "),
+  );
   if (!read) throw new Error("There was no code. Nothing was changed.");
   store(read.code, false);
-  return `Stored. ${read.isShort ? `${SHORT_CODE}\n` : ""}${NEXT}`;
+  const both = "If you type it on both computers, run `wait` on one of them afterwards.";
+  return `Stored. ${both}\n${read.isShort ? `${SHORT_CODE}\n` : ""}${NEXT}`;
 }
 
 if (import.meta.main)
