@@ -35,7 +35,7 @@ Only calls and the connection to another computer use the internet, calls also w
 
 ### Another computer
 
-Off until you make a code in your own terminal. Then the links of the two computers talk directly to each other, encrypted, and find each other through the same brokers and servers as a call; these see the same as there. The brokers are in use as long as the background program runs on a computer that has the code.
+Off until you make a code in your own terminal, or set a command that prints one and tell a session to connect. Then the links of the two computers talk directly to each other, encrypted, and find each other through the same brokers and servers as a call; these see the same as there. The brokers are in use as long as the background program runs on a computer that has the code.
 
 - **What goes there:** this computer's name; name, id and state of each session that you have let join; and the messages they send. Nothing of any other session, no call and no file.
 - **Who can come in:** the first computer that connects with the code, and no other one after that. It can write to the sessions that have joined. Its messages are marked as from another computer.

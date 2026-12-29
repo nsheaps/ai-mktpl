@@ -6,9 +6,9 @@
 //   bun other-computer.ts join    asks for the code of the other computer, without showing it
 //   bun other-computer.ts status  says whether the two are connected, and if not, why
 //   bun other-computer.ts leave   ends the connection and forgets the code
-import { chmodSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { hostname } from "node:os";
+import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { writeComputer } from "./computer-file";
 import { folder, version } from "./folder";
 
 /** Without letters that look like digits. 26 of them are 130 random bits. */
@@ -34,14 +34,7 @@ export function readCode(typed: string): string | undefined {
 
 const path = () => join(folder(), "computer.json");
 
-function store(code: string, made: boolean): void {
-  mkdirSync(folder(), { recursive: true, mode: 0o700 });
-  chmodSync(folder(), 0o700);
-  const name = hostname().replace(/\.local$/, "") || "computer";
-  const settings = { code, made, id: `pc-${crypto.randomUUID()}`, name };
-  writeFileSync(`${path()}.new`, JSON.stringify(settings), { mode: 0o600 });
-  renameSync(`${path()}.new`, path());
-}
+const store = (code: string, made: boolean): void => writeComputer(path(), { code, made });
 
 /** What is typed or pasted, up to the return key. Nothing of it is shown. */
 function ask(question: string): Promise<string> {
