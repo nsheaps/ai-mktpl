@@ -16,10 +16,8 @@ import { VERSION } from "./version.ts";
 
 reportFaults();
 
-// A setting that was not filled in may arrive as its own placeholder.
-const setting = process.env.AGENT_COMMS_PAIRING_COMMAND?.trim();
-const pairingCommand = setting?.startsWith("${") ? undefined : setting;
-delete process.env.AGENT_COMMS_PAIRING_COMMAND;
+const pairingCommand = process.env.AGENT_COMMS_PAIRING_CODE_COMMAND?.trim();
+delete process.env.AGENT_COMMS_PAIRING_CODE_COMMAND;
 /** The hub looks for a new code with every tick. */
 const NOTICED_MS = 1000;
 

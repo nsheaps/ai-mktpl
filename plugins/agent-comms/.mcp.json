@@ -2,10 +2,7 @@
   "mcpServers": {
     "comms": {
       "command": "/bin/sh",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/session/bun.sh", "${CLAUDE_PLUGIN_ROOT}/session/server.ts"],
-      "env": {
-        "AGENT_COMMS_PAIRING_COMMAND": "${user_config.pairing_command}"
-      }
+      "args": ["${CLAUDE_PLUGIN_ROOT}/session/bun.sh", "${CLAUDE_PLUGIN_ROOT}/session/server.ts"]
     }
   }
 }
