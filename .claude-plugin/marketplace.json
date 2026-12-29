@@ -44,7 +44,7 @@
     {
       "name": "agent-comms",
       "description": "Lets sessions on one Mac find each other and exchange messages through one background process, and brings the page for calls with a session. In development.",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": {
         "name": "Nathan Heaps"
       },
