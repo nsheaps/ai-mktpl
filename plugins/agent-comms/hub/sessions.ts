@@ -13,6 +13,8 @@ import { startOf } from "./started";
 
 /** A connection of a session, as far as this file needs it. */
 export interface Connection {
+  /** It passes on news about messages. */
+  messages?: boolean;
   send(frame: Frame): void;
 }
 
@@ -104,6 +106,9 @@ const runs = (pid: number): boolean => {
 
 /** The answer has an entry for each and must fit in one frame: it was dropped with 7,500, and the sender heard nothing. */
 const MOST_RECEIVERS = 1000;
+/** Whether news about messages gets through to it now. Otherwise it is kept. */
+export const hearsNews = ({ tools }: { tools: Session["tools"] }) =>
+  [...tools].some(({ messages }) => messages);
 const isSession = (receiver: { address: string }): receiver is Session => "ids" in receiver;
 
 export class Sessions {
@@ -288,7 +293,7 @@ export class Sessions {
   }
 
   tellParted(session: Session): void {
-    if (!session.parted || session.tools.size === 0) return;
+    if (!session.parted || !hearsNews(session)) return;
     for (const one of session.tools) one.send({ type: "session.parted" });
     session.parted = undefined;
     this.save();
@@ -354,7 +359,7 @@ export class Sessions {
     const tools = this.sessions.get(by)?.tools ?? new Set();
     if (waiting) for (const answer of waiting.answers) answer(end);
     else for (const one of tools) one.send({ type: "message.state", message, ...end });
-    return tools.size > 0;
+    return waiting ? tools.size > 0 : hearsNews({ tools });
   }
 
   who(asking: Session): Frame[] {

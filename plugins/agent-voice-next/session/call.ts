@@ -9,7 +9,9 @@ import type { SessionLog } from "./session-log.ts";
 import {
   alive,
   append,
+  callToResume,
   canRead,
+  DAY_MS,
   otherWithCode,
   readAll,
   sessionFile,
@@ -102,6 +104,8 @@ export class Call {
   private sentState = "";
   private sentTasks = "";
   private taskFile?: Tail;
+  /** When the session's file was last told whether the call is open. */
+  private notedAt = 0;
   private taskEvents: Ev[] = [];
   readonly hub: HubClient;
 
@@ -165,8 +169,8 @@ export class Call {
   private wasInCall(): boolean {
     this.sessionId = this.log.id;
     this.looked = this.log.started;
-    const last = readAll(sessionFile(this.log.id)).findLast((e) => e.ev === "call");
-    if (!last?.open) return false;
+    const last = callToResume(this.log.id);
+    if (!last) return false;
     if (last.voice) this.voice = last.voice;
     if (last.call) this.only = String(last.call);
     return true;
@@ -529,6 +533,8 @@ export class Call {
       this.remember(true);
     }
     if (!this.inCall) return;
+    // A call can stay open for weeks, and a restart counts from the last note.
+    if (Date.now() - this.notedAt > DAY_MS) this.remember(true);
     const { state, model, effort, context } = this.log;
     const now = {
       state,
@@ -594,6 +600,7 @@ export class Call {
     this.sessionId = this.log.id;
     if (!inSession || "pending" in pending) return;
     const about = open ? { voice: this.voice, ...(this.only ? { call: this.only } : {}) } : {};
+    this.notedAt = Date.now();
     append(sessionFile(this.log.id), { ev: "call", open, pid: process.pid, ...about });
   }
 

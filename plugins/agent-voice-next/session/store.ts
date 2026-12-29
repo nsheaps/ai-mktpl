@@ -13,7 +13,6 @@ import {
   openSync,
   readdirSync,
   readSync,
-  statSync,
   unlinkSync,
 } from "node:fs";
 import { homedir } from "node:os";
@@ -99,8 +98,19 @@ export function alive(pid: number | undefined): boolean {
   }
 }
 
-/** Removes files of processes that ended, and of sessions not used for seven days. */
-export function sweep(now = Date.now()) {
+export const DAY_MS = 24 * 3600_000;
+/** So long a session that is resumed goes back into its call by itself. */
+const CALL_MS = 7 * DAY_MS;
+
+/** The call that this session had open when it ended, unless that was too long ago. */
+export function callToResume(sessionId: string, now = Date.now()): Ev | undefined {
+  const last = readAll(sessionFile(sessionId)).findLast((e) => e.ev === "call");
+  // By the time of the note itself: tasks are written to the same file.
+  return last?.open && now - (last.at ?? 0) <= CALL_MS ? last : undefined;
+}
+
+/** Removes files of processes that ended. Those of sessions stay, however old, since they hold the tasks. */
+export function sweep() {
   let names: string[] = [];
   try {
     names = readdirSync(dir());
@@ -108,11 +118,9 @@ export function sweep(now = Date.now()) {
     return;
   }
   for (const name of names) {
-    const file = join(dir(), name);
     const pid = /^pid-(\d+)\.jsonl$/.exec(name);
     try {
-      const old = now - statSync(file).mtimeMs > 7 * 24 * 3600_000;
-      if (pid ? !alive(Number(pid[1])) : name.startsWith("session-") && old) unlinkSync(file);
+      if (pid && !alive(Number(pid[1]))) unlinkSync(join(dir(), name));
     } catch {
       // Another session was faster.
     }

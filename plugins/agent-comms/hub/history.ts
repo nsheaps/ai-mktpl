@@ -134,8 +134,9 @@ export class History {
   private readonly stateFile: LinesFile;
   private last = 0;
   private comments = new Map<string, number>();
-  private echoes: string[] = [];
+  private echoes: { text: string; at: number }[] = [];
   private perhaps: { text: string; at: number }[] = [];
+  private newsFrom = 0;
   readonly isNew: boolean;
 
   constructor(folder: string) {
@@ -177,7 +178,7 @@ export class History {
   }
 
   /** Words that were stored, but the hub was killed before it could note that the session has to get them. */
-  readonly notQueued: Entry[] = [];
+  notQueued: Entry[] = [];
 
   private load(): void {
     for (const line of this.file.read()) {
@@ -199,7 +200,8 @@ export class History {
         for (const reply of [...(unheard ?? []), ...(doubt ?? [])]) this.markTold(reply.entry);
       }
       if (line.op === "ack") this.read = Math.max(this.read, Number(line.key));
-      if (line.op === "echo") this.echoes = [...this.echoes, String(line.text)].slice(-MOST_ECHOES);
+      // A hub before this one wrote no time.
+      if (line.op === "echo") this.keepEcho(String(line.text), Number(line.at ?? 0));
       if (line.op === "perhaps") this.keepPerhaps(String(line.text), Number(line.at));
       if (line.op === "comment") this.comments.set(String(line.key), Number(line.at));
       if (line.op === "numbers") {
@@ -215,6 +217,21 @@ export class History {
     if (this.notQueued.length === 0) this.tidy();
   }
 
+  /** What has waited longer for the session isn't handed over any more. The chat itself stays. */
+  expire(before: number): void {
+    this.newsFrom = before;
+    const isNews = ({ at }: { at: number }) => at >= before;
+    const old = [
+      ...this.outbox.expire(before).map(({ key }) => Number(key)),
+      ...this.notQueued.filter((entry) => !isNews(entry)).map(({ seq }) => seq ?? 0),
+    ];
+    // Else a reply of the session that comes back would wait for it to read them.
+    this.read = Math.max(this.read, ...old);
+    this.notQueued = this.notQueued.filter(isNews);
+    this.perhaps = this.perhaps.filter(isNews);
+    this.echoes = this.echoes.filter(isNews);
+  }
+
   /** Leaves out what newer lines have replaced. */
   tidy(): void {
     this.file.replace([...this.entries.values()] as unknown as Frame[]);
@@ -223,7 +240,7 @@ export class History {
       ...[...this.comments].map(([key, at]) => ({ op: "comment", key, at })),
       // The order counts: words with echoes in them empty the list when the file is read.
       ...this.outbox.lines(),
-      ...this.echoes.map((text) => ({ op: "echo", text })),
+      ...this.echoes.map((one) => ({ op: "echo", ...one })),
       ...this.perhaps.map((one) => ({ op: "perhaps", ...one })),
     ]);
   }
@@ -238,14 +255,18 @@ export class History {
     this.stateFile.replace([{ v: 1, ...this.state, session: this.state.session ?? null, at: now }]);
   }
 
-  addEcho(text: string): void {
-    this.openFile.add({ op: "echo", text });
-    this.echoes = [...this.echoes, text].slice(-MOST_ECHOES);
+  addEcho(text: string, at: number): void {
+    this.openFile.add({ op: "echo", text, at });
+    this.keepEcho(text, at);
+  }
+
+  private keepEcho(text: string, at: number): void {
+    this.echoes = [...this.echoes, { text, at }].slice(-MOST_ECHOES);
   }
 
   /** For the next words. They are gone from the disk once those words are on it. */
   takeEchoes(): string[] {
-    const taken = this.echoes;
+    const taken = this.echoes.map(({ text }) => text);
     this.echoes = [];
     return taken;
   }
@@ -296,6 +317,7 @@ export class History {
   doubts(): Doubt[] {
     return this.sorted()
       .filter((e) => e.kind === "reply" && e.state === "heard" && e.doubt && !e._told)
+      .filter((e) => e.at >= this.newsFrom)
       .map((e) => ({
         entry: e.id,
         why: e.doubt as string[],
@@ -387,13 +409,13 @@ export class History {
    * After a restart: no reply is played that was waiting or playing before, since its sound is gone.
    * Returns every reply that was not heard and that the session has not been told about.
    */
-  recover(): Unheard[] {
+  recover(before = 0): Unheard[] {
     const found: Unheard[] = [];
     for (const entry of this.sorted()) {
       if (entry.kind !== "reply" || entry.seq === undefined) continue;
       if (entry.state === "playing") this.put({ ...entry, state: "cut", heard: entry.heard ?? 0 });
       if (entry.state === "waiting") this.put({ ...entry, state: "withdrawn", heard: 0 });
-      if (entry._told) continue;
+      if (entry._told || entry.at < before) continue;
       const { state, heard } = this.entries.get(entry.id) as Entry;
       if (state === "cut" || state === "withdrawn")
         found.push({ entry: entry.id, text: entry.spoken ?? entry.text, heard: heard ?? 0, state });

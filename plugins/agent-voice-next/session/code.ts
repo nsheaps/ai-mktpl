@@ -6,13 +6,16 @@ import { join } from "node:path";
 export const cleanCode = (code: string) => code.toLowerCase().replace(/[^a-z0-9]/g, "");
 export const codeIsLongEnough = (code: string) => cleanCode(code).length >= 12;
 
-/** Three words of three to six letters, each followed by a digit, such as `blue5 fox3 six7`. */
+/**
+ * Three words of three to six letters, each followed by a digit, such as `blue5-fox3-six7`. Dashes, because an
+ * address writes a space as a plus sign. Codes with spaces are the same ones: only letters and digits count.
+ */
 export function newCode(): string {
   const words = readFileSync(join(import.meta.dir, "words.txt"), "utf8")
     .split("\n")
     .filter((w) => /^[a-z]{3,6}$/.test(w));
   for (;;) {
-    const code = [1, 2, 3].map(() => words[randomInt(words.length)]! + randomInt(10)).join(" ");
+    const code = [1, 2, 3].map(() => words[randomInt(words.length)]! + randomInt(10)).join("-");
     if (codeIsLongEnough(code)) return code;
   }
 }
