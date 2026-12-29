@@ -35,10 +35,11 @@ Only calls and the connection to another computer use the internet, calls also w
 
 ### Another computer
 
-Off until you make a code in your own terminal. Then the links of the two computers talk directly to each other, encrypted, and find each other through the same brokers and servers as a call; these see the same as there. The brokers are in use as long as the background program runs on a computer that has the code.
+Off until you make a code in your own terminal, or tell a session on each computer to connect with an entry in your 1Password. Then the links of the two computers talk directly to each other, encrypted, and find each other through the same brokers and servers as a call; these see the same as there. The brokers are in use as long as the background program runs on a computer that has the code.
 
 - **What goes there:** this computer's name; name, id and state of each session that you have let join; and the messages they send. Nothing of any other session, no call and no file.
 - **Who can come in:** the first computer that connects with the code, and no other one after that. It can write to the sessions that have joined. Its messages are marked as from another computer.
+- **With 1Password:** the background program runs `op read` for the one entry that you named, once at each of its starts. It never makes or changes an entry. The password is only in its memory. Whoever can read that entry can connect.
 - **To end it:** `leave`, on both computers. The connection ends with the first one. The other one keeps the code until you run `leave` there, too, and until then whoever has the code can still connect to it.
 
 One more comes from Bun, which runs all of this: if Bun itself crashes, it can send a report to its makers at `bun.report`. `DO_NOT_TRACK=1` in the session's environment turns that off, also for the background programs.

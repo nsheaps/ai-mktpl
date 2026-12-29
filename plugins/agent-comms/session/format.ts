@@ -15,6 +15,23 @@ export const MAX_TEXT = 4000;
 const REPEATED = " Repeated: if you have dealt with it already, do nothing.";
 const HIDDEN = /[<>\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/gu;
 
+/** What the README asks for. */
+const OLDEST_BUN = "1.4.0";
+
+/**
+ * How the user connects the two computers. With the whole path of the Bun that runs this plugin, since the first
+ * `bun` in their terminal can be another one, and too old.
+ */
+export function connectLine(
+  program: string,
+  bun = process.execPath,
+  version = Bun.version,
+): string {
+  if (Bun.semver.order(version, OLDEST_BUN) < 0)
+    return `This computer's Bun is too old for that: the plugin runs with ${version} (${bun}), and it needs ${OLDEST_BUN} or later. The user has to update it and start this session again; then ask again.`;
+  return `The user does that in their own terminal, never you: "${bun}" "${program}" new. It shows a code to type on the other computer, after the command that comms_other_computer gives there, with "join" in place of "new".`;
+}
+
 export function quote(text: string): string {
   return JSON.stringify(text).replace(HIDDEN, (char) =>
     [...Array(char.length).keys()]

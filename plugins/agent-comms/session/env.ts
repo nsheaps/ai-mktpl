@@ -34,6 +34,10 @@ const NAMES = [
   "AGENT_COMMS_MESSAGES_TO_ONE",
   "AGENT_COMMS_BROKERS",
   "AGENT_COMMS_STUN",
+  // 1Password's `op`: where it is, and which account. Never its token.
+  "AGENT_COMMS_OP",
+  "OP_ACCOUNT",
+  "XDG_CONFIG_HOME",
   // Speech.
   "OLLAMA_MODELS",
 ];
