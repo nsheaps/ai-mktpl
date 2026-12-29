@@ -54,6 +54,8 @@ const TEXTS = {
   taken: "This code belongs to another computer already. Make a new one.",
 };
 export type How = keyof typeof TEXTS;
+const NOBODY_WAITS =
+  "Or both computers are calling, as after `join` on both: then run `wait` on one of them, with the same command as `join`.";
 /** What the link can say. */
 const FROM_LINK = ["starting", "no-meeting", "waiting", "no-way", "clock", "taken"];
 /** Then nothing gets there, however long it waits. */
@@ -62,7 +64,7 @@ const HOPELESS: How[] = ["off", "left", "old-here", "old-there", "taken"];
 /** What the user's program has written. */
 interface Settings {
   code: string;
-  /** The code was made here, so this side waits and the other one calls. */
+  /** This side waits, and the other one calls: the code was made here, or the user has said so. */
   made: boolean;
   /** Of this connection, not of the computer: a new code has a new one. The calling side is known by it. */
   id: string;
@@ -514,7 +516,8 @@ export class Computer {
 
   status(): Frame {
     const how = this.stands();
-    const why = how === "no-link" ? this.site.noLink() : undefined;
+    const isCalling = how === "waiting" && !this.settings?.made;
+    const why = how === "no-link" ? this.site.noLink() : isCalling ? NOBODY_WAITS : undefined;
     return {
       how,
       text: why ? `${TEXTS[how]} ${why}` : TEXTS[how],
