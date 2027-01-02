@@ -1,0 +1,61 @@
+{
+  "title": "A made-up plan for the garden",
+  "sub": "an example",
+  "kind": "split",
+  "columns": [
+    {
+      "title": "Topics",
+      "entries": [
+        { "id": "1", "icon": "✅", "text": "The shed" },
+        { "id": "2", "icon": "👍", "text": "The fence" },
+        { "id": "3", "icon": "spin", "text": "Vegetables", "selected": true },
+        { "id": "4", "icon": "", "text": "Fruit trees" },
+        { "id": "5", "icon": "", "text": "The pond" }
+      ]
+    },
+    {
+      "title": "",
+      "entries": [
+        {
+          "n": 1,
+          "strong": "Three beds,",
+          "text": "each one metre wide, so that both sides can be reached."
+        },
+        {
+          "n": 2,
+          "strong": "Water comes from the roof.",
+          "text": "The barrel stands beside the shed.",
+          "subs": [
+            { "mark": "✅", "text": "The gutter" },
+            { "mark": "spin", "text": "The barrel" },
+            { "mark": "", "text": "The `overflow` into the pond" }
+          ],
+          "open": true,
+          "details": ["Two hundred litres", "A tap at the height of a watering can"]
+        },
+        { "head": "Later" },
+        { "n": 3, "text": "The file `beds.md` lists what grows where." }
+      ]
+    }
+  ],
+  "left": "Which colour for the fence? · +2 more",
+  "next": "",
+  "who": "example",
+  "state": "working",
+  "helpers": [
+    { "id": "helper 1", "state": "working" },
+    { "id": "helper 2", "state": "working" },
+    { "id": "helper 3", "state": "idle" },
+    { "id": "helper 4", "state": "working" },
+    { "id": "helper 5", "state": "working" },
+    { "id": "helper 6", "state": "working" },
+    { "id": "helper 7", "state": "working" },
+    { "id": "helper 8", "state": "working" },
+    { "id": "helper 9", "state": "idle" },
+    { "id": "helper 10", "state": "working" },
+    { "id": "helper 11", "state": "working" },
+    { "id": "helper 12", "state": "working" },
+    { "id": "helper 13", "state": "working" },
+    { "id": "helper 14", "state": "working" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "agent-canvas",
+  "version": "0.1.0",
+  "description": "Shows what an agent is working on, live on a page: a list, text, pictures, and topics to go through together. Also a session's task list on a TV.",
+  "author": {
+    "name": "Nathan Heaps",
+    "url": "https://github.com/nsheaps"
+  },
+  "homepage": "https://github.com/nsheaps/ai-mktpl/tree/main/plugins/agent-canvas",
+  "repository": "https://github.com/nsheaps/ai-mktpl",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": ["canvas", "tasks", "tv", "cast"]
+}

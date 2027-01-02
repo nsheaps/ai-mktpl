@@ -1,0 +1,1433 @@
+/* The view alone, below one class. It takes all sizes from the place it's shown in: one unit is a
+   hundredth of its width, so a TV and a window look the same. */
+.canvas-view {
+  --turn: 1.5s; /* One turn of the circles in the list of what is in progress. */
+  container: canvas-view / size;
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  background: #16181d;
+  color: #eceef2;
+  color-scheme: dark;
+}
+.canvas-view *,
+.canvas-view *::before {
+  box-sizing: border-box;
+}
+.canvas-view .stage {
+  --u: max(1cqw, 8.6px);
+  --step: 7cqh;
+  --text: #eceef2;
+  --soft: #9aa3b2;
+  --blue: #7cc4ff;
+  --chosen: #2f5d86;
+  --gold: #ffd479;
+  display: flex;
+  flex-direction: column;
+  height: 100cqh;
+  font:
+    calc(1.4 * var(--u)) / 1.3 Roboto,
+    system-ui,
+    Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.canvas-view .body {
+  flex: 1;
+  min-height: 0;
+}
+.canvas-view .page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(2.2 * var(--u)) calc(3 * var(--u)) calc(0.8 * var(--u));
+}
+.canvas-view .foot {
+  z-index: 70;
+  padding: 0 calc(3 * var(--u)) calc(1.1 * var(--u));
+}
+/* The heading of what is on the screen, larger than any text below it. All that has a frame or a
+   background of its own reaches out to the left by its padding, so that every text begins below the
+   heading's first letter. */
+.canvas-view h1,
+.canvas-view .pictures h2,
+.canvas-view .menu h2 {
+  margin: 0 0 calc(1.3 * var(--u));
+  color: var(--text);
+  font-size: calc(3.4 * var(--u));
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.canvas-view h1,
+.canvas-view .pictures h2 {
+  padding-right: var(--pills, 0);
+}
+.canvas-view h1 small {
+  margin-left: calc(1 * var(--u));
+  color: var(--soft);
+  font-size: max(12px, calc(1.35 * var(--u)));
+  font-weight: 400;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.canvas-view h2 {
+  margin: 0 0 0.35em;
+  color: var(--blue);
+  font-size: calc(1.6 * var(--u));
+}
+.canvas-view b {
+  font-weight: 700;
+}
+.canvas-view code {
+  padding: 0.05em 0.4em;
+  border: 1px solid #6b5a2a;
+  border-radius: 0.3em;
+  background: #2a2412;
+  color: var(--gold);
+  font:
+    600 0.94em ui-monospace,
+    Menlo,
+    monospace;
+}
+/* A text as it was written: no lines between its parts. */
+.canvas-view .markdown :is(p, ul, ol, pre, blockquote, .table) {
+  margin: 0 0 0.6em;
+}
+.canvas-view .markdown > :last-child,
+.canvas-view .markdown li > :is(p, ul, ol):last-child,
+.canvas-view .markdown blockquote > :last-child {
+  margin-bottom: 0;
+}
+.canvas-view .markdown .heading {
+  margin-top: 0.9em;
+  color: var(--blue);
+  font-weight: 700;
+}
+.canvas-view .markdown > .heading:first-child {
+  margin-top: 0;
+}
+.canvas-view .markdown :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.canvas-view .markdown ul {
+  list-style: disc;
+}
+.canvas-view .markdown li {
+  display: list-item;
+  padding: 0.1em 0;
+  border: 0;
+  animation: none;
+}
+.canvas-view .markdown li::marker {
+  color: var(--blue);
+}
+.canvas-view .markdown li > p {
+  margin-bottom: 0.2em;
+}
+.canvas-view .markdown a {
+  color: var(--blue);
+}
+.canvas-view .markdown pre {
+  padding: 0.6em 0.8em;
+  border: 1px solid #2a3240;
+  border-radius: 0.4em;
+  background: #0b0f15;
+}
+/* Long lines go on below, because on a TV nobody can move them sideways. */
+.canvas-view .markdown pre code {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #dbe7f5;
+  font-size: 0.86em;
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.canvas-view .markdown pre span {
+  display: block;
+  min-height: 1lh;
+  margin: 0 -0.93em;
+  padding: 0 0.93em;
+}
+.canvas-view .markdown .added {
+  background: #12351f;
+  color: #7ee2a0;
+}
+.canvas-view .markdown .removed {
+  background: #431b1f;
+  color: #ffa8a8;
+}
+.canvas-view .markdown .where {
+  color: var(--blue);
+}
+.canvas-view .markdown .file {
+  color: var(--soft);
+}
+.canvas-view .markdown blockquote {
+  padding-left: 0.8em;
+  border-left: 0.2em solid #3b4657;
+  color: #b9c2d0;
+}
+.canvas-view .markdown .table {
+  overflow-x: auto;
+}
+.canvas-view .markdown table {
+  border-collapse: collapse;
+  overflow-wrap: normal;
+}
+.canvas-view .markdown :is(th, td) {
+  padding: 0.25em 0.7em;
+  border: 1px solid #35404f;
+  text-align: left;
+  vertical-align: top;
+}
+.canvas-view .markdown th {
+  background: #1d232d;
+}
+.canvas-view .markdown hr {
+  margin: 0.8em 0;
+  border: 0;
+  border-top: 1px solid #35404f;
+}
+.canvas-view .markdown .new {
+  animation: canvas-flash 3s;
+}
+.canvas-view .say {
+  display: inline-block;
+  padding: 0.1em 0.8em;
+  border: 1px solid var(--gold);
+  border-radius: 2em;
+  background: #2a2412;
+  color: var(--gold);
+  font-style: normal;
+  font-weight: 600;
+}
+.canvas-view .columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  gap: calc(3 * var(--u));
+  min-height: 0;
+}
+.canvas-view .columns.split {
+  grid-template-columns: calc(28 * var(--u)) 1fr;
+}
+.canvas-view .columns.one {
+  grid-template-columns: 1fr;
+}
+.canvas-view .column {
+  --size: 1;
+  font-size: calc(1.42 * var(--size) * var(--u));
+  min-width: 0;
+  margin-left: -0.3em;
+  padding-left: 0.3em;
+  overflow: hidden auto;
+}
+.canvas-view .two .markdown {
+  columns: 2;
+  column-gap: 2em;
+  line-height: 1.2;
+}
+.canvas-view .two .markdown :is(li, pre, blockquote, .table) {
+  break-inside: avoid;
+}
+.canvas-view .two .markdown .heading {
+  margin-top: 0.5em;
+  break-after: avoid;
+}
+.canvas-view .column > ul:not(.steps) {
+  margin-left: -0.3em;
+}
+.canvas-view .stars .column {
+  font-size: calc(1.6 * var(--size) * var(--u));
+}
+/* A compact list for a screen that nobody scrolls: no frames, no lines between. */
+.canvas-view .progress .column {
+  font-size: calc(1.75 * var(--size) * var(--u));
+}
+.canvas-view .columns.flow {
+  display: block;
+  columns: 2;
+  column-gap: calc(3 * var(--u));
+}
+.canvas-view .flow .column {
+  overflow: visible;
+}
+.canvas-view .flow .column + .column {
+  margin-top: 0.8em;
+}
+.canvas-view .flow h2 {
+  break-after: avoid;
+}
+.canvas-view .line {
+  break-inside: avoid;
+  display: grid;
+  grid-template-columns: 1.4em 1.3em minmax(0, 1fr);
+  column-gap: 0.2em;
+  align-items: start;
+  padding: 0.15em 0;
+  line-height: 1.2;
+}
+.canvas-view [data-number] {
+  cursor: pointer;
+}
+.canvas-view [data-number]:focus-visible {
+  outline: 2px solid var(--blue);
+}
+.canvas-view .line .sign {
+  display: grid;
+  place-items: center start;
+  height: 1.2em;
+}
+.canvas-view .line .spin {
+  animation-duration: var(--turn);
+}
+.canvas-view .line b {
+  color: var(--soft);
+  font-weight: 500;
+  text-align: right;
+}
+.canvas-view .line .name {
+  margin-left: 0.25em;
+}
+/* What is too long is cut off, but never how long ago it was. */
+.canvas-view .line .said {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.canvas-view .line .ago {
+  flex: none;
+  margin-left: 0.7em;
+  color: var(--soft);
+  font-size: max(0.75em - 2px, 9px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.canvas-view .line li .ago {
+  font-size: max(0.9em - 2px, 9px);
+}
+/* The room for the pill is always there, so that nothing moves when it gets its colour. It's lower than
+   its line, 3px or more, so that two of them below each other never touch. */
+.canvas-view .line .ago[data-late] {
+  margin-left: 0.5em;
+  display: inline-block;
+  padding: 0.1em 0.6em;
+  line-height: 1;
+  border-radius: 1em;
+}
+.canvas-view .line .ago:is([data-late="yellow"], [data-late="orange"], [data-late="red"]) {
+  color: #16181d;
+  font-weight: 700;
+}
+.canvas-view .line .ago[data-late="yellow"] {
+  background: #ffdd33;
+}
+.canvas-view .line .ago[data-late="orange"] {
+  background: #ff9326;
+}
+.canvas-view .line .ago[data-late="red"] {
+  background: #d3222a;
+  color: #fff;
+}
+.canvas-view ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.canvas-view li {
+  padding: 0.3em;
+  border-bottom: 1px solid #2a2e37;
+  animation: canvas-in 0.6s both;
+}
+.canvas-view li.still {
+  animation: none;
+}
+.canvas-view li.new {
+  animation:
+    canvas-in 0.6s both,
+    canvas-flash 3s;
+}
+/* The lines below an entry of the compact list. Its bullets are hidden. */
+.canvas-view .line .under {
+  grid-column: 3;
+  min-width: 0;
+  margin-left: 1.3em;
+  color: #ffb870;
+  font-size: max(0.75em, 12px);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.canvas-view .line .under li {
+  gap: 0;
+  align-items: baseline;
+  padding: 0;
+  border: 0;
+  animation: none;
+}
+/* What stands on what: each one further in than the one it stands on, with a corner before it. */
+.canvas-view .tree {
+  display: block;
+}
+.canvas-view .tree .root {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.canvas-view .tree .under {
+  margin-left: 0;
+  font-size: max(0.85em, 12px);
+}
+.canvas-view .tree li.on {
+  padding-left: calc((var(--level) - 1) * 1.3em);
+}
+.canvas-view .tree li.on::before {
+  content: "";
+  flex: none;
+  align-self: flex-start;
+  width: 0.6em;
+  height: 0.6em;
+  margin: 0 0.4em 0 0.3em;
+  border: solid #5b6272;
+  border-width: 0 0 1px 1px;
+}
+.canvas-view .line a.said {
+  color: inherit;
+  text-decoration: none;
+}
+.canvas-view .line a.said:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+.canvas-view .line .note {
+  flex: none;
+  margin-left: 0.7em;
+  color: var(--soft);
+  font-size: max(0.85em, 10px);
+}
+.canvas-view li.head {
+  padding-top: 0.5em;
+  border: 0;
+  color: var(--blue);
+  font-weight: 700;
+}
+.canvas-view li.selected,
+.canvas-view li.open {
+  border-color: transparent;
+  border-radius: 0.3em;
+}
+.canvas-view li.selected {
+  background: var(--chosen);
+}
+.canvas-view li.open {
+  background: #1f2a38;
+}
+.canvas-view li {
+  display: flex;
+  gap: 0.5em;
+}
+.canvas-view .text {
+  flex: 1;
+  min-width: 0;
+}
+.canvas-view .before {
+  display: flex;
+  flex: none;
+  gap: 0.5em;
+}
+.canvas-view .ask {
+  margin-bottom: 0.3em;
+  padding-left: calc(0.3em / 1.1);
+  border: 0;
+  font-size: 1.1em;
+}
+.canvas-view .before b:empty,
+.canvas-view .wheel b:empty,
+.canvas-view .icon:empty {
+  display: none;
+}
+.canvas-view .before b {
+  min-width: 1.6em;
+  color: var(--soft);
+  font-weight: 500;
+}
+.canvas-view .number {
+  color: var(--blue);
+}
+.canvas-view .sub {
+  display: flex;
+  gap: 0.5em;
+  margin: 0.25em 0 0 0.8em;
+  font-size: 0.88em;
+}
+/* As wide for each, with or without a mark, so that the texts stand in line. */
+.canvas-view .beside {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.3em;
+}
+.canvas-view .sub > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+.canvas-view .details {
+  margin: 0.1em 0 0.1em 1.1em;
+  overflow: hidden;
+  color: #b9c2d0;
+  font-size: 0.88em;
+}
+.canvas-view .details.new {
+  animation: canvas-open 0.7s both;
+}
+.canvas-view .details div::before {
+  margin-right: 0.5em;
+  color: var(--blue);
+  content: "–";
+}
+/* Whose turn it is can be seen by the colour: gold is the person who looks, blue is the agent. */
+.canvas-view .you {
+  --owner: var(--gold);
+  --owner-dark: #2a2412;
+}
+.canvas-view .agent {
+  --owner: var(--blue);
+  --owner-dark: #1d3550;
+}
+.canvas-view .turn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.8em;
+  margin: 0.8em 0 0.3em;
+  color: var(--owner, #4ade80);
+  font-size: 1.15em;
+}
+.canvas-view .turn small {
+  color: var(--soft);
+  font-size: max(0.75em, 12px);
+}
+/* Boxes, owners and texts stand in line. */
+.canvas-view .steps {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  column-gap: 0.5em;
+}
+.canvas-view .step {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  margin: 0.25em 0;
+  padding: 0.45em 0.6em;
+  border: 1px solid transparent;
+  border-left: 0.25em solid var(--owner);
+  border-radius: 0.3em;
+}
+.canvas-view .step.next {
+  border-color: var(--owner);
+  background: var(--owner-dark);
+  font-weight: 600;
+}
+.canvas-view .next .text {
+  font-size: 1.12em;
+}
+.canvas-view .step.done {
+  border-left-color: #35404f;
+  color: #8fa3bb;
+}
+.canvas-view .box-place {
+  align-self: start;
+  margin-top: 0.1em;
+  width: 1.3em;
+  height: 1.15em;
+}
+.canvas-view .tick {
+  display: block;
+  width: 1.15em;
+  height: 1.15em;
+  border: 0.13em solid var(--soft);
+  border-radius: 0.25em;
+}
+.canvas-view .next .tick {
+  border-color: var(--owner);
+}
+.canvas-view .done .tick {
+  border-color: #1f7a4a;
+  background: #1f7a4a;
+}
+.canvas-view .tick svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.canvas-view .tick path {
+  fill: none;
+  stroke: #fff;
+  stroke-dasharray: 30;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+}
+.canvas-view .crossing .tick path {
+  animation: canvas-draw 0.6s ease-out 0.2s backwards;
+}
+.canvas-view .owner {
+  filter: brightness(1.35);
+}
+.canvas-view .step.done .owner {
+  opacity: 0.55;
+}
+.canvas-view .step.done .text > span {
+  text-decoration: line-through;
+}
+.canvas-view .step.crossing .text > span {
+  animation: canvas-dim 1.2s both;
+}
+.canvas-view .step small {
+  display: block;
+  color: var(--soft);
+  font-size: max(0.75em, 12px);
+  font-weight: 400;
+}
+.canvas-view .spin {
+  display: inline-block;
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  border: 0.15em solid #2f5d8699;
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: canvas-spin 1s linear infinite;
+}
+.canvas-view .wheel {
+  position: relative;
+  margin-left: calc(-1.2 * var(--u));
+  min-height: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+.canvas-view .wheel > div {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(1 * var(--u));
+  min-height: calc(0.92 * var(--step));
+  padding: calc(0.35 * var(--u)) calc(1.2 * var(--u));
+  border-radius: calc(0.7 * var(--u));
+  font-size: calc(1.55 * var(--u));
+  transition:
+    transform 0.9s cubic-bezier(0.3, 0.9, 0.3, 1),
+    opacity 0.9s,
+    background 0.9s;
+}
+.canvas-view .wheel > div > :first-child {
+  min-width: 1.3em;
+}
+.canvas-view .wheel > div > .spin {
+  min-width: 0;
+  margin-right: 0.35em;
+}
+.canvas-view .wheel > div > :last-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.canvas-view .wheel > div > .long {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: 0.8em;
+  line-height: 1.15;
+  white-space: normal;
+}
+.canvas-view .wheel > .selected {
+  background: var(--chosen);
+  font-size: calc(1.85 * var(--u));
+  font-weight: 700;
+}
+.canvas-view .pictures,
+.canvas-view .menu {
+  position: absolute;
+  z-index: 60;
+  inset: 0;
+  display: none;
+}
+.canvas-view .pictures.on,
+.canvas-view .menu.on {
+  display: flex;
+  animation: canvas-fade 0.4s both;
+}
+.canvas-view .pictures {
+  flex-direction: column;
+  padding: calc(2.2 * var(--u)) calc(3 * var(--u)) calc(6.5 * var(--u)); /* The name stands there. */
+  background: #0b0f15;
+}
+.canvas-view .pictures p {
+  margin: 0 0 calc(1 * var(--u));
+  color: var(--gold);
+  font-size: calc(1.45 * var(--u));
+}
+.canvas-view .pictures .row {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: calc(1.6 * var(--u));
+  min-height: 0;
+}
+.canvas-view .pictures .one {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  color: #dbe7f5;
+  font-size: max(12px, calc(1.15 * var(--u)));
+}
+.canvas-view .pictures img {
+  flex: 1;
+  min-height: 0;
+  max-width: 100%;
+  margin-bottom: 0.4em;
+  border-radius: calc(0.6 * var(--u));
+  object-fit: contain;
+}
+.canvas-view .pictures .missing {
+  flex: 0 1 calc(24 * var(--u));
+  min-width: 9em;
+}
+.canvas-view .pictures em {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  width: 100%;
+  padding: 0.5em;
+  text-align: center;
+  min-height: 6em;
+  margin-bottom: 0.4em;
+  border: 1px dashed #35506e;
+  border-radius: calc(0.6 * var(--u));
+  color: var(--soft);
+}
+.canvas-view .pictures .crop {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+}
+.canvas-view .pictures .crop img {
+  width: 100%;
+  height: 0;
+  border: 1px solid #35506e;
+  object-fit: cover;
+  object-position: bottom;
+}
+.canvas-view .menu {
+  z-index: 65;
+  align-items: center;
+  justify-content: center;
+  background: #05080dcc;
+}
+.canvas-view .menu > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(calc(56 * var(--u)), 94%);
+  max-height: calc(100% - 9 * var(--u)); /* The pills stand above. */
+  padding: calc(2.2 * var(--u)) calc(2.6 * var(--u));
+  border: 1px solid #35506e;
+  border-radius: calc(1.6 * var(--u));
+  background: #131a24;
+}
+.canvas-view .menu h2 {
+  padding-right: calc(15 * var(--u)); /* The order stands there. */
+}
+.canvas-view .rows {
+  --size: 1;
+  position: relative;
+  font-size: calc(1.75 * var(--size) * var(--u));
+  margin: 0 calc(-1.2 * var(--u));
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+}
+.canvas-view .menu h2,
+.canvas-view .hint {
+  flex: none;
+}
+.canvas-view .menu .sort {
+  position: absolute;
+  top: calc(2.6 * var(--u));
+  right: calc(2.8 * var(--u));
+  color: #8fa3bb;
+  font-size: max(12px, calc(1.15 * var(--u)));
+}
+.canvas-view .item {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  margin: calc(0.25 * var(--size) * var(--u)) 0;
+  padding: calc(0.7 * var(--size) * var(--u)) calc(1.2 * var(--u));
+  border-radius: calc(0.8 * var(--u));
+}
+.canvas-view .item small {
+  grid-column: 2;
+  color: #8fa3bb;
+  font-size: max(0.6em, 12px);
+  font-weight: 400;
+  text-align: right;
+}
+/* Many of them: each in one line, and close together. */
+.canvas-view .close .item {
+  grid-template-columns: auto 1fr auto;
+  margin: 0;
+  padding-top: calc(0.15 * var(--size) * var(--u));
+  padding-bottom: calc(0.15 * var(--size) * var(--u));
+  line-height: 1.2;
+}
+.canvas-view .close .item small {
+  grid-column: 3;
+  margin-left: 1em;
+}
+.canvas-view .item.selected {
+  font-weight: 700;
+}
+.canvas-view .item.selected small {
+  color: #dbe7f5;
+}
+.canvas-view .item.done {
+  overflow: hidden;
+  color: #8fa3bb;
+  transition:
+    height 0.8s,
+    margin 0.8s,
+    padding 0.8s,
+    opacity 0.5s;
+}
+.canvas-view .item.folded {
+  height: 0 !important;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+}
+.canvas-view .glide {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-radius: calc(0.8 * var(--u));
+  background: var(--chosen);
+  opacity: 0;
+}
+.canvas-view .glide.glides {
+  transition:
+    top 0.8s cubic-bezier(0.5, 0, 0.2, 1),
+    height 0.8s;
+}
+.canvas-view .glide.on {
+  opacity: 1;
+}
+.canvas-view .mark {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0.8em;
+  border-radius: 50%;
+  background: #c0392b;
+  color: #fff;
+  font: 700 0.8em/1.5em sans-serif;
+  text-align: center;
+  vertical-align: middle;
+}
+.canvas-view .mark.left {
+  background: #96601a;
+}
+.canvas-view .mark.changing {
+  border: 0.16em solid #35506e;
+  border-top-color: var(--blue);
+  background: none;
+  animation: canvas-spin 1s linear infinite;
+}
+.canvas-view .mark.done {
+  background: #1f7a4a;
+}
+.canvas-view .mark svg {
+  width: 76%;
+  height: 76%;
+  margin: 12%;
+}
+.canvas-view .mark path {
+  fill: none;
+  stroke: #fff;
+  stroke-dasharray: 30;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+  animation: canvas-draw 0.6s ease-out 0.6s backwards;
+}
+.canvas-view .item.going {
+  isolation: isolate;
+  overflow: hidden;
+  padding: calc(1.5 * var(--u)) calc(18 * var(--u)) calc(1.5 * var(--u)) calc(1.2 * var(--u));
+  background: #1d3550;
+}
+.canvas-view .item.going small {
+  display: none;
+}
+.canvas-view .bar {
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: #2f6ea6;
+  transition: width 1s linear;
+}
+.canvas-view .in {
+  position: absolute;
+  inset: 0 calc(1.2 * var(--u)) 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.3em;
+  font-size: max(12px, calc(1.1 * var(--u)));
+  font-weight: 600;
+}
+.canvas-view .hint {
+  line-height: 1.9;
+  text-align: center;
+  margin-top: calc(1.3 * var(--u));
+  color: #8fa3bb;
+  font-size: max(12px, calc(1.15 * var(--u)));
+}
+.canvas-view .pills {
+  position: absolute;
+  z-index: 70;
+  top: calc(1.3 * var(--u));
+  right: calc(2.4 * var(--u));
+  display: flex;
+  gap: calc(0.9 * var(--u));
+  max-width: 50%;
+}
+.canvas-view .pill b {
+  flex: none;
+}
+.canvas-view .pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.canvas-view .pill {
+  display: none;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.4em 1em;
+  border: 1px solid var(--blue);
+  border-radius: 2em;
+  background: #1d3550;
+  font-size: max(12px, calc(1.25 * var(--u)));
+}
+.canvas-view .pill.on {
+  display: flex;
+  animation: canvas-toast 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.canvas-view .pill b {
+  color: var(--blue);
+}
+.canvas-view .pill.left {
+  border-color: #f5c26b;
+  background: #3a2f16;
+}
+.canvas-view .pill.left b {
+  color: #f5c26b;
+}
+.canvas-view .who {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--soft);
+  font-size: max(12px, calc(1.3 * var(--u)));
+}
+/* What else there is to see, on the line of the name, beside the button for the full screen. */
+.canvas-view .with-tabs .foot {
+  min-height: calc(5 * var(--u));
+}
+.canvas-view .tabs {
+  position: absolute;
+  right: calc(5.4 * var(--u) + 8px);
+  bottom: calc(0.7 * var(--u));
+  max-width: 70%;
+  color: #8fa3bb;
+  font-size: max(12px, calc(1.15 * var(--u)));
+  text-align: right;
+}
+.canvas-view .tabs:empty {
+  display: none;
+}
+.canvas-view .tabs > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  justify-content: flex-end;
+}
+.canvas-view .tab {
+  overflow: hidden;
+  max-width: 18em;
+  padding: 0.15em 0.9em;
+  border: 1px solid var(--gold);
+  border-radius: 2em;
+  background: #2a2412;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.canvas-view .tab.here {
+  background: var(--gold);
+  color: #16181d;
+}
+.canvas-view .tab:focus-visible {
+  outline: 2px solid var(--blue);
+}
+.canvas-view .tabs small {
+  display: block;
+  margin-top: 0.15em;
+  font-size: max(11px, 0.8em);
+}
+/* On the line of the name, at the other end. */
+.canvas-view .full {
+  position: absolute;
+  right: calc(2.4 * var(--u));
+  bottom: calc(0.9 * var(--u));
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: max(32px, calc(2.4 * var(--u)));
+  height: max(32px, calc(2.4 * var(--u)));
+  padding: 0;
+  border: 0;
+  border-radius: 0.4em;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  cursor: pointer;
+}
+.canvas-view .full:hover {
+  background: #2a2e37;
+  color: var(--text);
+}
+.canvas-view .full:focus-visible {
+  outline: 2px solid var(--blue);
+  color: var(--text);
+}
+.canvas-view .full svg {
+  width: 62%;
+  height: 62%;
+}
+.canvas-view .full path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+.canvas-view .me {
+  width: max-content;
+}
+.canvas-view .below {
+  width: max-content;
+  font-size: max(12px, calc(1.3 * var(--u)));
+}
+/* The circle, the name and "idle", as in the line above. */
+.canvas-view .measure {
+  display: flex;
+  gap: 0.5em;
+  height: 0;
+  padding-left: 1.35em;
+  overflow: hidden;
+  visibility: hidden;
+}
+.canvas-view .measure::before {
+  font-weight: bold;
+  content: attr(data-who);
+}
+.canvas-view .measure::after {
+  content: "idle";
+}
+/* No wider than that: then they go on in the next line. */
+.canvas-view .helpers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32em;
+  width: 0;
+  min-width: 100%;
+  margin-top: 0.35em;
+}
+.canvas-view .helpers:empty {
+  display: none;
+}
+.canvas-view .helpers i {
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  background: #7a8494;
+  transition:
+    background 0.4s,
+    scale 0.35s;
+  animation: canvas-pop 0.35s both;
+}
+.canvas-view .helpers .working {
+  background: #4ade80;
+}
+.canvas-view .helpers .gone {
+  scale: 0;
+}
+/* Its place stays, so that nothing jumps when it comes. */
+.canvas-view .who.none {
+  visibility: hidden;
+}
+.canvas-view .who b {
+  color: var(--text);
+}
+.canvas-view .who i {
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 50%;
+  background: #5b6472;
+}
+.canvas-view .who.working i,
+.canvas-view .who.compacting i {
+  border: 0.15em solid #1f5a3a;
+  border-top-color: #4ade80;
+  background: none;
+  animation: canvas-spin 1s linear infinite;
+}
+.canvas-view .who.compacting i {
+  border-color: #fbbf24 #5b4318 #5b4318;
+  animation-duration: 1.6s;
+}
+.canvas-view .who.talking i {
+  background: #4ade80;
+  animation: canvas-talk 0.9s ease-in-out infinite;
+}
+/* A small place: status and pills get a bar of their own, and all else ends above it. */
+@container canvas-view (max-aspect-ratio: 1) or (max-height: 330px) {
+  .canvas-view .stage {
+    --u: clamp(9px, 2.6cqw, 14px);
+    --step: 2.9em;
+  }
+  .canvas-view .body {
+    position: relative;
+    overflow: hidden;
+  }
+  .canvas-view .page {
+    padding: calc(1.2 * var(--u)) calc(1.6 * var(--u)) 0;
+  }
+  .canvas-view h1,
+  .canvas-view .pictures h2,
+  .canvas-view .menu h2 {
+    margin-bottom: calc(0.9 * var(--u));
+    font-size: calc(2.6 * var(--u));
+  }
+  .canvas-view .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.3em calc(1.6 * var(--u));
+    border-top: 1px solid #2a2e37;
+    background: #0b0f15;
+  }
+  .canvas-view .me {
+    flex: none;
+  }
+  .canvas-view .pills {
+    position: static;
+    min-width: 0;
+    max-width: none;
+  }
+  .canvas-view .pill {
+    padding: 0.1em 0.8em;
+  }
+  /* A line of their own, below the name. */
+  .canvas-view .with-tabs .foot {
+    flex-wrap: wrap;
+    min-height: 0;
+    row-gap: 0.3em;
+  }
+  .canvas-view .tabs {
+    position: static;
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 0.1em 0.8em;
+    align-items: center;
+    max-width: none;
+    order: 1;
+    text-align: left;
+  }
+  .canvas-view .tabs > div {
+    justify-content: flex-start;
+  }
+  .canvas-view .tab {
+    padding: 0.35em 0.9em; /* For a finger. */
+  }
+  .canvas-view .tabs small {
+    margin: 0;
+  }
+  .canvas-view .full {
+    position: static;
+    margin: -0.2em 0 -0.2em auto;
+  }
+  .canvas-view .pictures {
+    padding: calc(1.2 * var(--u)) calc(1.6 * var(--u));
+  }
+  .canvas-view .menu > div {
+    max-height: 100%;
+    padding: calc(1.2 * var(--u)) calc(2.6 * var(--u));
+  }
+}
+
+/* Low and wide, such as a phone on its side: every line counts. */
+@container canvas-view (min-aspect-ratio: 1) and (max-height: 330px) {
+  .canvas-view .with-tabs .foot {
+    flex-wrap: nowrap;
+  }
+  .canvas-view .tabs {
+    flex: 0 1 auto;
+    order: 0;
+    min-width: 0;
+  }
+  .canvas-view .tabs > div {
+    flex-wrap: nowrap;
+  }
+  .canvas-view .tab {
+    max-width: 11em;
+    padding-block: 0.1em;
+  }
+  .canvas-view .tabs small {
+    display: none;
+  }
+  .canvas-view .me {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+  }
+  .canvas-view .helpers {
+    margin: 0;
+  }
+  .canvas-view h1 {
+    overflow: hidden;
+    margin-bottom: 0.3em;
+    font-size: calc(1.9 * var(--u));
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .canvas-view .pictures h2,
+  .canvas-view .pictures p {
+    display: inline;
+    margin: 0 1em 0 0;
+    font-size: calc(1.5 * var(--u));
+  }
+  .canvas-view .pictures h2 {
+    font-size: calc(1.9 * var(--u));
+  }
+  .canvas-view .ask {
+    padding-left: 0.3em;
+    font-size: 1em;
+    font-weight: 700;
+  }
+  .canvas-view .pictures.on {
+    display: block;
+    overflow: auto;
+  }
+  .canvas-view .pictures .row {
+    height: calc(100% - 2.2em);
+    min-height: 9em;
+    margin-top: 0.4em;
+  }
+  .canvas-view .columns.with-steps {
+    grid-template-columns: 2fr 3fr;
+    gap: calc(1.6 * var(--u));
+  }
+  /* Title and what can be said share a line. What can be said names the order as well. */
+  .canvas-view .menu > div {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: baseline;
+    width: 100%;
+    padding: calc(0.5 * var(--u)) calc(1.6 * var(--u));
+  }
+  .canvas-view .menu h2 {
+    margin: 0;
+    padding-right: 0;
+    font-size: calc(1.9 * var(--u));
+  }
+  .canvas-view .menu .sort {
+    display: none;
+  }
+  .canvas-view .menu .hint {
+    grid-area: 1 / 2;
+    min-width: 0;
+    margin: 0 0 0 1em;
+    overflow: hidden;
+    line-height: 1.6;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .canvas-view .item.going {
+    padding-top: calc(0.9 * var(--u));
+    padding-bottom: calc(0.9 * var(--u));
+  }
+  .canvas-view .rows {
+    grid-area: 2 / 1 / 3 / 3;
+    align-self: stretch;
+  }
+}
+
+/* Upright: one below the other. */
+@container canvas-view (max-aspect-ratio: 1) {
+  .canvas-view .page {
+    display: block;
+    overflow: hidden auto;
+  }
+  .canvas-view .columns {
+    display: block;
+  }
+  .canvas-view .wheel {
+    height: calc(5 * var(--step));
+    margin-bottom: 1em;
+  }
+  .canvas-view .tight .wheel {
+    height: calc(3 * var(--step));
+  }
+  .canvas-view .column {
+    overflow: visible;
+  }
+  .canvas-view .column + .column {
+    margin-top: 1.5em;
+  }
+  .canvas-view .pictures {
+    overflow: auto;
+  }
+  .canvas-view .pictures .row,
+  .canvas-view .pictures .crop {
+    display: grid;
+    flex: none;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: auto;
+    align-items: start;
+  }
+  .canvas-view .pictures .crop img {
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .canvas-view .pictures .one:only-child {
+    grid-column: 1 / -1;
+  }
+  .canvas-view .menu h2 {
+    padding-right: 0;
+  }
+  .canvas-view .menu .sort {
+    position: static;
+    margin-bottom: 0.5em;
+  }
+  .canvas-view .item.going {
+    padding: calc(1.2 * var(--u)) calc(1.2 * var(--u)) calc(4.4 * var(--u));
+  }
+  .canvas-view .item.going .in {
+    inset: auto calc(1.2 * var(--u)) calc(0.8 * var(--u)) auto;
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+@keyframes canvas-dim {
+  from {
+    color: var(--text);
+    text-decoration-color: transparent;
+  }
+}
+/* All can be read from the first moment, so that a change never looks like an empty screen. */
+@keyframes canvas-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(-0.6em);
+  }
+}
+@keyframes canvas-flash {
+  from {
+    background: var(--chosen);
+  }
+}
+@keyframes canvas-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes canvas-pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes canvas-talk {
+  50% {
+    box-shadow: 0 0 0 0.45em #4ade8033;
+  }
+}
+@keyframes canvas-open {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 30em;
+  }
+}
+@keyframes canvas-toast {
+  from {
+    opacity: 0;
+    transform: translateX(4em);
+  }
+}
+@keyframes canvas-fade {
+  from {
+    opacity: 0.4;
+  }
+}
+@keyframes canvas-draw {
+  from {
+    stroke-dashoffset: 30;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas-view *,
+  .canvas-view *::before {
+    animation-duration: 0.01s !important;
+    transition-duration: 0.01s !important;
+  }
+  /* Turning that fast it would flicker. */
+  .canvas-view .spin {
+    animation: none !important;
+  }
+}

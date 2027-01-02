@@ -1,0 +1,15 @@
+{
+  "name": "agent-comms-link",
+  "private": true,
+  "type": "module",
+  "description": "The link: how the browser joins a call with the code",
+  "scripts": {
+    "test": "bun test",
+    "test:browser": "bun test/browser.ts",
+    "test:internet": "bun test/browser.ts --internet"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.1",
+    "node-datachannel": "0.33.7"
+  }
+}
