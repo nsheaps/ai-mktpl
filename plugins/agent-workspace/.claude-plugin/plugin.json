@@ -1,7 +1,7 @@
 {
   "name": "agent-workspace",
   "version": "0.1.0",
-  "description": "Workspace utilities for Claude Code sessions. Automatic fast-forward sync of the default branch from origin, and a skill to write, review and keep up a North Star.",
+  "description": "Workspace utilities for Claude Code sessions. Automatic fast-forward sync of the default branch from origin, and skills to keep up a North Star, to run CI only on the tip of a stack of pull requests, and to compare coding models.",
   "author": {
     "name": "Nathan Heaps"
   },
