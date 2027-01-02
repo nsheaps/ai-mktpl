@@ -6,7 +6,7 @@ Skills for configuring Claude Code, behavior correction, memory tracking, autono
 
 ### /correct-behavior
 
-Corrects AI behavior mistakes and updates rules to prevent recurrence. Auto-triggered by Claude when it detects corrective feedback, or invoke explicitly as `/agentic-behavior:correct-behavior [SCOPE] <description>` (see `skills/correct-behavior/SKILL.md`).
+Corrects AI behavior mistakes and updates rules to prevent recurrence. Auto-triggered by Claude when it detects corrective feedback, or invoke explicitly as `/agentic-behavior:correct-behavior [SCOPE] <description>` (see `skills/correct-behavior/SKILL.md`). Also handles the owner's "bad job" (fix, brief eval, log row) and "good job" (note and reinforce what was praised, ask if unclear); "good job market ..." is not feedback. A `UserPromptSubmit` hook (`hooks/scripts/detect-feedback.sh`) triggers it programmatically and resolves the correction log (`$CORRECT_BEHAVIOR_LOG` > `correctionLogPath` setting > `docs/orchestration/correction-log.md`); tested by `tests/detect-feedback.test.sh`; references and evals under `skills/correct-behavior/{references,evals}` (`claude plugin eval plugins/agentic-behavior/skills/correct-behavior --max-cost-usd 3`).
 
 ### /time-context
 
@@ -101,6 +101,7 @@ agentic-behavior:
 | `gitBranch`         | `"main"`    | Branch to use for memory commits                                                            |
 | `selfCheckReminder` | `"always"`  | When to show the self-check reminder: `"always"`, `"first"` (once per session), or `"none"` |
 | `memorySources`     | (see below) | Files to sync to the memory repo                                                            |
+| `correctionLogPath` | `""`        | Correction log for `correct-behavior` (empty = `docs/orchestration/correction-log.md`)      |
 
 **Default memory sources** (when `memorySources` is not set):
 
@@ -115,6 +116,10 @@ agentic-behavior:
 1. Reads the prompt from hook input
 2. Appends a JSON entry to `~/.claude/history.jsonl`
 3. Prints a system-reminder to stderr for the agent
+
+### UserPromptSubmit: detect-feedback
+
+If the prompt starts with "bad job" / "good job" (optionally "that was a"; followed by end, punctuation, on/with/at/there/here/for or an "-ing" word) it injects `additionalContext` telling Claude to run `agentic-behavior:correct-behavior` with the resolved log path. Any other prompt: no output.
 
 ### SessionStart Hook
 

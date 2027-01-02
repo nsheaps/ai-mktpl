@@ -1,0 +1,4 @@
+schema_version: '1.1'
+name: good-job-unclear-asks
+expected_outcome: |
+  With no earlier context to say what was praised, Claude asks which behaviour was praised and does not write a log row or change config before the answer.
