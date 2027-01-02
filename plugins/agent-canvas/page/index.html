@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>Agent Canvas</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1 id="title">Tasks</h1>
+      <p id="notice" role="status"></p>
+      <p id="status" role="status" data-kind="waiting">Starting</p>
+    </header>
+    <main id="board" hidden>
+      <div class="column">
+        <section data-state="in-progress">
+          <h2>In progress <span class="count"></span></h2>
+          <ul></ul>
+        </section>
+        <section data-state="blocked">
+          <h2>Blocked <span class="count"></span></h2>
+          <ul></ul>
+        </section>
+      </div>
+      <div class="column">
+        <section data-state="next">
+          <h2>Next <span class="count"></span></h2>
+          <ul></ul>
+        </section>
+        <section data-state="done">
+          <h2>Done <span class="count"></span></h2>
+          <ul></ul>
+        </section>
+      </div>
+    </main>
+    <p id="waiting">Waiting for the tasks</p>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v bun >/dev/null; then bun \"${CLAUDE_PLUGIN_ROOT}/live/hook.ts\"; fi",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

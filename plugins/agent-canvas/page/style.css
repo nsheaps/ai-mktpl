@@ -1,0 +1,223 @@
+/* To be read across a room, and always dark, because a TV is bright.
+   1rem is 16px on a screen 720 high and 24px on one 1080 high. */
+:root {
+  --page: #16181d;
+  --raised: #1d232d;
+  --muted: #2a3240;
+  --text: #eceef2;
+  --text-muted: #9aa3b2;
+  --line: #5b6472;
+  --focus: #7cc4ff;
+  --info: #7cc4ff;
+  --warning: #ffd479;
+  --success: #4ade80;
+  --error: #ffa8a8;
+  color-scheme: dark;
+  font-family: ui-sans-serif, system-ui, Roboto, sans-serif;
+  font-size: 2.2222vh;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  /* A TV may cut off its edges. */
+  padding: 5vh 5vw;
+  background: var(--page);
+  color: var(--text);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2rem;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+h1 {
+  font-size: 2.5rem;
+  line-height: 1.2;
+}
+#status {
+  flex: none;
+  max-width: 60%;
+  color: var(--text-muted);
+  font-size: 1.375rem;
+  text-align: right;
+}
+/* In place of the status for a moment, so it never lies on a task. */
+#notice {
+  flex: none;
+  max-width: 60%;
+  margin: -0.5rem 0;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--text);
+  color: var(--page);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+#notice:empty {
+  display: none;
+}
+#notice:not(:empty) + #status {
+  display: none;
+}
+#status::before {
+  content: "";
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-right: 0.625rem;
+  border-radius: 50%;
+  background: var(--warning);
+}
+#status[data-kind="live"]::before {
+  background: var(--success);
+}
+#status[data-kind="problem"]::before {
+  background: var(--error);
+}
+#board {
+  display: flex;
+  flex: 1;
+  gap: 2.5rem;
+  min-height: 0;
+}
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+section {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+h2 {
+  flex: none;
+  margin-bottom: 0.5rem;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+section[data-state="in-progress"] h2 {
+  color: var(--info);
+}
+section[data-state="blocked"] h2 {
+  color: var(--warning);
+}
+section[data-state="done"] h2 {
+  color: var(--success);
+}
+.count {
+  color: var(--text);
+}
+/* A task that doesn't fit whole goes to the next page of its list, to the right and out of sight,
+   so none is cut through. view.ts gives each list its height. The arrow keys turn the pages. */
+ul {
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: 0.5rem;
+  /* Room for the ring around the chosen one. */
+  padding: 0.25rem;
+  scroll-padding: 0.25rem;
+  overflow: hidden;
+  list-style: none;
+}
+li {
+  flex: none;
+  width: 100%;
+}
+.task {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+section[data-state="done"] .task {
+  border-color: transparent;
+  background: none;
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+}
+section[data-state="done"] ul {
+  row-gap: 0;
+}
+.task:focus {
+  outline: 0.25rem solid var(--focus);
+  background: var(--muted);
+  color: var(--text);
+}
+.number {
+  flex: none;
+  min-width: 4.25rem;
+  font-weight: 700;
+}
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.none {
+  padding: 0.25rem 0;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+}
+#waiting {
+  margin: auto;
+  max-width: 40rem;
+  color: var(--text-muted);
+  font-size: 2rem;
+  text-align: center;
+}
+
+/* A phone, or a narrow window: one below the other, and the page scrolls. */
+@media (max-aspect-ratio: 1/1) {
+  :root {
+    font-size: 12px;
+  }
+  body {
+    height: auto;
+    overflow: auto;
+  }
+  #board {
+    flex-direction: column;
+  }
+  .column {
+    flex: none;
+  }
+  ul {
+    flex-wrap: nowrap;
+  }
+}
