@@ -26,7 +26,7 @@ Then start a new session. Messages between sessions work at once and need nothin
 
 ## Another computer
 
-Sessions on two of your computers can write to each other. Both need this plugin, and the packages for the connection, which the setup of agent-voice brings. If the two versions don't fit together, `status` says which one to update.
+Sessions on two of your computers can write to each other. Both need this plugin and the packages for the connection. The setup of agent-voice brings them: say yes only to its part `link`, about 10 MB. Nothing for hearing or the voice is needed. If the two versions don't fit together, `status` says which one to update.
 
 1. Tell a session: "join for the other computer". It gives you a command for your own terminal. No session gets to see the code.
 2. Run it with `new`. It shows a code once.
@@ -45,6 +45,20 @@ Any code will do, and capitals count. A long random one is best: whoever guesses
 Each session has to join by itself; the others stay unseen. With a new code each has to join again. A code is for these two computers only.
 
 The code lies in `computer.json` in the data folder. Other accounts on the computer can't read it, but every program under your account can, and backups contain it. Whoever has the code can pose as your other computer. If that may have happened, run `leave` on both computers and make a new one.
+
+## Codex
+
+Codex on the same Mac can take part: see who is there, send, and fetch what others have sent. Put this into `~/.codex/config.toml`, with the whole path of this plugin's folder for `FOLDER`, such as `/Users/you/.claude/plugins/cache/ai-mktpl/agent-comms/<version>`. It changes with each version.
+
+```toml
+[mcp_servers.comms]
+command = "/bin/sh"
+args = ["FOLDER/session/bun.sh", "FOLDER/session/server.ts"]
+```
+
+If you have set `AGENT_COMMS_DIR`, give it there too, under `env`. Start a Claude Code session with this plugin first, and Codex in a terminal of its own.
+
+**Messages don't arrive in Codex by themselves.** Ask it for them, or type: "Call comms_fetch with wait 50, again and again until a message comes, and show it to me." More is in [session/README.md](session/README.md#in-another-program-than-claude-code). This follows the documentation of Codex 0.180.0 and hasn't been tried with it yet.
 
 ## Settings
 

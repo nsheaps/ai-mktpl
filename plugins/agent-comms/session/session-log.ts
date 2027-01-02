@@ -20,6 +20,8 @@ export class SessionLog {
   id = process.env.CLAUDE_CODE_SESSION_ID || "";
   title = "";
   cwd = process.cwd();
+  /** The variable is set for the watcher of another program, see mail.ts. */
+  program = process.env.AGENT_COMMS_PROGRAM || "claude-code";
   state: "idle" | "working" = "idle";
   /** The SessionStart hook has reported. Until then `id` may be the one of an earlier session. */
   started = false;
@@ -82,7 +84,7 @@ export class SessionLog {
       pid: this.claude,
       ...(this.title ? { title: this.title } : {}),
       cwd: this.cwd,
-      program: "claude-code",
+      program: this.program,
     };
   }
 
