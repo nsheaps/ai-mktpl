@@ -41,6 +41,19 @@ Helps a session write, review and keep up a North Star: the short text in
 going. Ask for one, or type `/agent-workspace:north-star`. If you
 only want the skill, turn the monitor off with `AGENT_WORKSPACE_SYNC=0`.
 
+### Stack tests (skill)
+
+Sets up a repository's GitHub Actions so that CI runs only on the tip of a stack of pull
+requests, and finds the one that broke the tests if the tip is red. Ask for it, or type
+`/agent-workspace:stack-tests`. It brings the workflow and the scripts to copy.
+
+### Coding model research (skill)
+
+Looks up current model prices and context sizes on OpenRouter's public list, checks coding
+benchmarks and updates the model report. Ask for it, or type
+`/agent-workspace:coding-model-research`. Its script needs `python3` and no key. The skill
+asks before it edits `~/.claude/settings.json`.
+
 ### Requirements
 
 - **`bun` must be on PATH** for the monitor. Its command runs `exec bun ...`. If `bun`

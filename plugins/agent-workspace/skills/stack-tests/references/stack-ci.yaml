@@ -1,0 +1,206 @@
+# Copy this to .github/workflows/ci.yaml, or put its parts into the workflow you have.
+# CHANGE marks what is different in every repository. If the default branch isn't called main, change
+# that name everywhere in here too.
+# CHANGE every `runs-on` to what your jobs use today. As it stands: the runner in the repository
+# variable LINUX_RUNNER, or GitHub's if there's none.
+name: ci
+
+# CHANGE: if you have a workflow, keep its triggers and path filters and only add the four types.
+'on':
+  # For every base branch, so also inside a stack. `labeled`: putting `run-tests` on starts a run.
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# CHANGE: if you have a group for main, keep it, and take only what's here for pull requests.
+concurrency:
+  group: ci-${{ github.ref }}
+  # Never on main. Any other label waits for the run that's there instead of ending it.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || github.event.label.name == 'run-tests') }}
+
+permissions:
+  contents: read
+
+jobs:
+  # In a stack only the tip runs, the pull request that no other open one is based on: it contains
+  # those below it. The label `run-tests` runs any other one once.
+  tip:
+    runs-on: ${{ vars.LINUX_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      run: ${{ steps.tip.outputs.run }}
+      above: ${{ steps.tip.outputs.above }}
+    steps:
+      - name: Is this the tip of its stack
+        id: tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Empty for a fork: its branch can have the same name as one of ours.
+          BRANCH: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.head_ref || '' }}
+          LABELED: ${{ contains(github.event.pull_request.labels.*.name, 'run-tests') }}
+        run: |
+          set -o pipefail
+          run=true
+          if [ -n "$BRANCH" ] && [ "$LABELED" != true ]; then
+            above="$(curl -fsS --retry 3 -G "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pulls" \
+              -H "Authorization: Bearer $GH_TOKEN" -d state=open --data-urlencode "base=$BRANCH" |
+              jq -r 'map("#\(.number)") | join(", ")')"
+            if [ -n "$above" ]; then
+              run=false
+              echo "above=$above" >> "$GITHUB_OUTPUT"
+              echo "**Not tested here.** $above is based on this one, so the tip of the stack is tested. The label \`run-tests\` tests this one too." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          echo "run=$run" | tee -a "$GITHUB_OUTPUT"
+
+  # CHANGE: your own test job. If it isn't called `test`, change that in `search` and `checks` too. It keeps `needs`, `if`, `outputs`, the id `tests` and the last step.
+  test:
+    needs: tip
+    if: needs.tip.outputs.run == 'true'
+    runs-on: ${{ vars.LINUX_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    outputs:
+      red: ${{ steps.red.outputs.names }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: What the tests need
+        run: npm ci
+
+      - name: Tests
+        id: tests
+        run: npm test
+
+      # CHANGE: with one command for everything, leave this. If your tests can be named, print the red
+      # ones as a JSON list in one line instead.
+      - name: Which are red
+        id: red
+        if: failure() && steps.tests.outcome == 'failure'
+        run: echo 'names=["everything"]' >> "$GITHUB_OUTPUT"
+
+  # Red, with other pull requests below: which one brought it in? A new push ends the search, because
+  # it ends the whole run.
+  search:
+    needs: test
+    if: "!cancelled() && needs.test.outputs.red && github.event_name == 'pull_request' && github.base_ref != 'main'"
+    runs-on: ${{ vars.LINUX_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      found: ${{ steps.search.outputs.found }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # CHANGE: programs that every commit needs, such as the language itself. Packages belong into
+      # red-at-commit.sh, because they can differ from commit to commit.
+
+      - name: From the tip towards main
+        id: search
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RED: ${{ needs.test.outputs.red }}
+          BASE: ${{ github.base_ref }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          found="$(bash .github/scripts/find-broken.sh .github/scripts/red-at-commit.sh)"
+          echo "found=$found" | tee -a "$GITHUB_OUTPUT"
+
+  # The one check that a pull request needs. Every other job of this workflow belongs into `needs`.
+  checks:
+    needs: [tip, test, search]
+    # Also after a failure or a cancellation: GitHub takes a skipped required check for a passed one.
+    # Below the tip of a stack nothing was tested, so there it is red too and says so.
+    if: always()
+    runs-on: ${{ vars.LINUX_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    # To comment and to take the label off. Nothing of the branch's code runs in this job.
+    permissions:
+      pull-requests: write
+    steps:
+      # A job leaves out its own steps when they aren't needed and is green then, so a whole job
+      # that was skipped is a mistake. `search` runs only when `test` is red.
+      - name: Every job is green
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          ABOVE: ${{ needs.tip.outputs.above }}
+        run: |
+          if [ -n "$ABOVE" ]; then
+            echo "::error title=Not tested here::$ABOVE: based on this one, so the tip of the stack is tested. Nothing is known to be broken. The label run-tests tests this one too."
+            exit 1
+          fi
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e 'del(.search) | length > 0 and all(.[]; .result == "success")' <<< "$NEEDS" > /dev/null
+
+      # FOUND comes from a job that runs the branch's code, so it can be forged. Only pull requests of
+      # this stack get a comment, and nothing but names goes into it.
+      # CHANGE: make the pattern after `test(` as narrow as your names allow.
+      - name: Tell the pull request that broke it
+        if: '!cancelled() && needs.search.outputs.found'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FOUND: ${{ needs.search.outputs.found }}
+          TIP: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.base_ref }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -o pipefail
+          github() { curl -fsS --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$@"; }
+          repo="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+          mark="<!-- search: who broke the tests -->"
+
+          stack="[$TIP]"
+          for _ in {1..50}; do
+            [ "$BASE" != main ] || break
+            pull="$(github -G --data-urlencode "head=${GITHUB_REPOSITORY%%/*}:$BASE" "$repo/pulls" | jq -c '.[0] // empty')"
+            [ -n "$pull" ] || break
+            stack="$(jq -c --argjson pull "$pull" '. + [$pull.number]' <<< "$stack")"
+            BASE="$(jq -r .base.ref <<< "$pull")"
+          done
+
+          # -s: exactly one JSON document, since -e alone judges only the last of several.
+          jq -es --argjson stack "$stack" 'length == 1 and all(.[0][]; (.number | . == 0 or IN($stack[]))
+            and all(.files[]; test("\\A[A-Za-z0-9@_./-]+\\z")))' <<< "$FOUND" > /dev/null ||
+            { echo "The search names something that isn't in this stack or isn't the name of a test." >&2; exit 1; }
+
+          jq -c --argjson tip "$TIP" --arg run "$RUN" --arg mark "$mark" '.[] | {
+            to: (if .number <= 0 then $tip else .number end),
+            body: ($mark + "\n" + (if .number == 0
+              then "🤖 These tests already fail on main where this stack began, so it is not known whether a pull request here broke more:"
+              else "🤖 This pull request broke these tests. They pass one step closer to main:" end)
+              + "\n\n" + (.files | map("- `\(.)`") | join("\n")) + "\n\nFound from the tip #\($tip): \($run)")
+          }' <<< "$FOUND" | jq -cs 'group_by(.to)[] | {to: .[0].to, body: (map(.body) | join("\n\n"))}' > "$RUNNER_TEMP/comments"
+
+          while IFS= read -r one; do
+            to="$repo/issues/$(jq .to <<< "$one")/comments"
+            # The comment of an earlier run is changed instead of adding another.
+            old="$(github "$to?per_page=100" | jq -r --arg mark "$mark" \
+              'map(select(.user.login == "github-actions[bot]" and (.body | startswith($mark)))) | .[0].url // empty')"
+            how=(-X POST "$to"); [ -z "$old" ] || how=(-X PATCH "$old")
+            jq '{body}' <<< "$one" | github -o /dev/null --data-binary @- "${how[@]}"
+          done < "$RUNNER_TEMP/comments"
+
+      # Passed or failed. A run that a newer one replaces leaves the label to that one.
+      - name: Take the label run-tests off
+        if: "!cancelled() && contains(github.event.pull_request.labels.*.name, 'run-tests')"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABEL: ${{ github.event.pull_request.number }}/labels/run-tests
+        run: |
+          code="$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' -X DELETE \
+            -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/issues/$LABEL")"
+          # 404: somebody has taken it off already.
+          [ "$code" = 200 ] || [ "$code" = 404 ] || { echo "GitHub answered $code"; exit 1; }
